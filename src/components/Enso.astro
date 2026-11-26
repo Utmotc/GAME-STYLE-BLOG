@@ -1,0 +1,51 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const uid = `enso-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<svg
+  class:list={['enso', className]}
+  viewBox="0 0 600 600"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <defs>
+    <filter id={uid} x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.018 0.024"
+        numOctaves="2"
+        seed="7"
+        result="noise"
+      />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="noise"
+        scale="11"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  </defs>
+
+  <g filter={`url(#${uid})`}>
+    <path
+      class="enso__main"
+      pathLength="1"
+      d="M 312 92 C 405 89 491 151 516 244 C 543 345 501 449 409 492 C 311 537 197 508 136 426 C 78 348 92 239 166 164 C 207 122 257 98 312 92"
+    />
+    <path
+      class="enso__dry"
+      pathLength="1"
+      d="M 492 168 C 529 224 546 294 532 361 C 522 412 496 452 462 482"
+    />
+  </g>
+  <circle class="enso__dot" cx="521" cy="118" r="4.5" />
+  <circle class="enso__dot" cx="87" cy="468" r="2.6" />
+  <circle class="enso__dot" cx="436" cy="528" r="2" />
+</svg>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml
+
+# 砚边 · YANBIAN
+# 没有追踪脚本，也没有 cookie。

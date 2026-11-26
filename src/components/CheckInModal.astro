@@ -1,0 +1,63 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div class="checkin-modal dropdown-board-backdrop" id="checkin-modal" hidden>
+  <div class="checkin-window dropdown-board-window panel">
+    <!-- Top Hanging Chains Decoration (Game Notice Board Style) -->
+    <div class="board-chains" aria-hidden="true">
+      <span class="board-chain"></span>
+      <span class="board-chain"></span>
+    </div>
+
+    <div class="checkin-header">
+      <div class="checkin-title-group">
+        <span class="kicker">DAILY CHECK-IN & REPOSITORY RECORD // 每日签到公告板</span>
+        <h2>📅 每日签到与项目打卡记录</h2>
+      </div>
+      <div class="checkin-header-right">
+        <span class="ci-mini-pill">🔥 连续签到 <b data-rpg-streak>0</b> 天</span>
+        <span class="ci-mini-pill">📦 已打卡 <b data-rpg-bosses-done>0/3</b></span>
+        <button type="button" class="battle-close js-checkin-close" aria-label="收起签到公告板">▲ 收起</button>
+      </div>
+    </div>
+
+    <!-- Core Two-Column Area ONLY: Daily Check-in Calendar + Repository Check-in Records -->
+    <div class="checkin-grid">
+      <!-- Left: Monthly Daily Check-in Calendar -->
+      <section class="checkin-calendar-box">
+        <div class="ci-box-head">
+          <div>
+            <h3 id="ci-month-title">📅 本月每日签到日历</h3>
+            <small>每日签到 +60 经验 / +35~60 金币（解锁补签特权后可点击漏签日期补签）</small>
+          </div>
+          <div class="ci-head-actions">
+            <button type="button" class="btn btn-small btn--gold" id="btn-direct-daily-checkin">
+              📅 立即签到
+            </button>
+            <button type="button" class="btn btn-small btn--brick" id="btn-interactive-daily-checkin">
+              👾 互动签到
+            </button>
+          </div>
+        </div>
+
+        <div class="ci-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="ci-days-grid" id="ci-calendar-grid"></div>
+      </section>
+
+      <!-- Right: Permanent Per-Repository Project Check-in List (Full height, no inner clipping!) -->
+      <section class="checkin-projects-box">
+        <div class="ci-box-head">
+          <div>
+            <h3>📦 开源仓库项目打卡记录</h3>
+            <small>每个仓库每账号永久限打卡 1 次；作者发布新项目后可继续打卡</small>
+          </div>
+        </div>
+
+        <div class="ci-project-list" id="ci-project-list"></div>
+      </section>
+    </div>
+  </div>
+</div>

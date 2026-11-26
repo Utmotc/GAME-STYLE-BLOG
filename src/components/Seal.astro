@@ -1,0 +1,19 @@
+---
+interface Props {
+  char?: string;
+  size?: number;
+  class?: string;
+  round?: boolean;
+}
+
+const { char = '砚', size = 44, class: className = '', round = false } = Astro.props;
+---
+
+<span
+  class:list={['seal', className, { 'seal--round': round }]}
+  style={`--seal-size:${size}px`}
+  aria-hidden="true"
+  data-seal
+>
+  {char}
+</span>

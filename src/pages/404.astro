@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="404 页面未找到 // 迷失坐标" description="你访问的页面坐标不存在，但你的签到与项目打卡存档依然完好。" bodyClass="gameover" chrome={true} bootText="404 NOT FOUND">
+  <main class="screen gameover-screen">
+    <div class="gameover-card panel panel--dark">
+      <span class="kicker">ERROR 404 // PAGE NOT FOUND</span>
+      <Icon name="ghost" class="gameover-ghost" />
+      <h1 class="gameover-title">404 迷失坐标</h1>
+      <h2 class="gameover-cn">糟糕！这片区域还没有建好仓库！</h2>
+      <p class="gameover-desc">
+        你访问的链接可能已迁移，或者尚未被作者收录进开源谷地图。<br />
+        不用担心，你的账号等级（<b data-rpg-lv>01</b>）、金币（<b data-rpg-gold>080</b>）与签到记录全部完好无损！
+      </p>
+      <p class="gameover-count">传送准备中 <span data-countdown>9</span>...</p>
+      <div class="gameover-actions">
+        <a class="btn btn--gold" href="/">
+          <Icon name="map" />✨ 返回世界首页
+        </a>
+        <a class="btn" href="/posts/">
+          <Icon name="scroll" />📜 浏览开源仓库
+        </a>
+        <button type="button" class="btn btn--brick" data-open-checkin>
+          📅 打开每日签到面板
+        </button>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

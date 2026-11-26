@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+tmp/
+.DS_Store
+*.log
+
+# 本地/生产环境变量一律不入库，只提交示例文件
+.env
+.env.*
+!.env.example

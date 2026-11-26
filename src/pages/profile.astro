@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="个人资料与账号安全 // 开源谷通行证"
+  description="查看账号资料、等级金币与已解锁权限，并修改登录密码。"
+  bodyClass="page-auth"
+>
+  <main class="screen auth-screen">
+    <div class="profile-layout">
+      <!-- Left: Account Profile -->
+      <aside class="auth-welcome panel panel--dark profile-card">
+        <div>
+          <span class="kicker">ACCOUNT PROFILE // 个人资料</span>
+          <h1 class="auth-hero-title">👤 我的通行证</h1>
+
+          <div class="profile-id-row">
+            <div class="hud-avatar-wrap" data-avatar-frame>
+              <img class="hud-avatar profile-avatar" src="/assets/avatar.svg" alt="当前账号头像" />
+              <span class="hud-avatar-crown" aria-hidden="true">👑</span>
+            </div>
+            <div class="profile-id-text">
+              <strong data-rpg-user>未登录</strong>
+              <span class="user-title-pill is-guest" data-rpg-title-badge>🔒 访客浏览模式</span>
+              <small>通行证：@<b data-rpg-username>guest</b></small>
+            </div>
+          </div>
+
+          <dl class="profile-rows">
+            <div>
+              <dt>注册邮箱</dt>
+              <dd id="profile-email">—</dd>
+            </div>
+            <div>
+              <dt>账号角色</dt>
+              <dd id="profile-role">—</dd>
+            </div>
+            <div>
+              <dt>注册时间</dt>
+              <dd id="profile-created">—</dd>
+            </div>
+          </dl>
+
+          <div class="profile-stats">
+            <div><span>⭐ 等级</span><b data-rpg-lv>--</b></div>
+            <div><span>🪙 金币</span><b data-rpg-gold>---</b></div>
+            <div><span>🔥 连续签到</span><b><span data-rpg-streak>0</span> 天</b></div>
+            <div><span>📅 累计签到</span><b data-rpg-checkin-total>0</b></div>
+            <div><span>📦 项目打卡</span><b data-rpg-bosses-done>0/0</b></div>
+            <div><span>🔓 已解锁功能</span><b data-rpg-features-count>0/4</b></div>
+          </div>
+        </div>
+
+        <div class="auth-current-box">
+          <div class="acb-actions">
+            <a class="btn btn-small btn--gold" href="/">← 返回世界首页</a>
+            <a class="btn btn-small" href="/posts/">📜 前往仓库大厅</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Password Change -->
+      <section class="auth-card panel">
+        <div>
+          <span class="kicker">ACCOUNT SECURITY // 账号安全</span>
+          <h2 class="profile-form-title">🔒 修改登录密码</h2>
+          <p class="profile-form-desc">
+            保存后当前账号立即改用新密码登录，请务必牢记。建议使用字母 + 数字组合，长度至少 6 位。
+          </p>
+        </div>
+
+        <div class="auth-alert" id="profile-alert" hidden></div>
+
+        <form class="auth-form" id="form-change-password">
+          <div class="pixel-field">
+            <label for="pwd-old">当前密码</label>
+            <input
+              type="password"
+              id="pwd-old"
+              autocomplete="current-password"
+              placeholder="请输入当前登录密码"
+              required
+            />
+          </div>
+          <div class="pixel-field">
+            <label for="pwd-new">新密码</label>
+            <input
+              type="password"
+              id="pwd-new"
+              autocomplete="new-password"
+              placeholder="至少 6 位字符"
+              minlength="6"
+              required
+            />
+          </div>
+          <div class="pixel-field">
+            <label for="pwd-confirm">确认新密码</label>
+            <input
+              type="password"
+              id="pwd-confirm"
+              autocomplete="new-password"
+              placeholder="请再次输入新密码"
+              minlength="6"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn--gold auth-submit-btn">💾 保存新密码</button>
+        </form>
+
+        <p class="profile-tip">💡 忘记密码？请联系站点管理员（作者）协助重置。</p>
+      </section>
+    </div>
+
+    <!-- Login Guard (hidden once the session is verified) -->
+    <div class="profile-guard" id="profile-guard">
+      <div class="pg-box panel panel--dark">
+        <span class="kicker">ACCOUNT GUARD</span>
+        <h2>🔒 正在校验登录状态…</h2>
+        <p>个人资料页仅对已登录账号开放。</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import { rpg, sfx } from '../scripts/rpg-engine';
+
+    const guard = document.getElementById('profile-guard');
+    const alertBox = document.getElementById('profile-alert');
+    const form = document.getElementById('form-change-password') as HTMLFormElement | null;
+
+    function showAlert(msg: string, isOk: boolean) {
+      if (!alertBox) return;
+      alertBox.hidden = false;
+      alertBox.textContent = msg;
+      alertBox.className = `auth-alert ${isOk ? 'is-ok' : 'is-err'}`;
+    }
+
+    function fillProfile() {
+      const info = rpg.accountInfo;
+      const emailEl = document.getElementById('profile-email');
+      const roleEl = document.getElementById('profile-role');
+      const createdEl = document.getElementById('profile-created');
+      if (emailEl) emailEl.textContent = info?.email || '—';
+      if (roleEl) {
+        roleEl.textContent = info?.role === 'admin' ? '🛡️ 管理员（作者）' : '👤 普通用户';
+      }
+      if (createdEl) createdEl.textContent = info?.createdAt || '—';
+    }
+
+    void (async () => {
+      if (rpg.isRemote) {
+        await rpg.bootstrapRemote();
+      }
+      if (!rpg.isLoggedIn()) {
+        guard?.remove();
+        window.location.replace(`/login/?redirect=${encodeURIComponent('/profile/')}`);
+        return;
+      }
+      if (rpg.isRemote) {
+        await rpg.refreshRemoteState();
+      }
+      fillProfile();
+      rpg.syncDOM();
+      guard?.remove();
+    })();
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const oldInput = document.getElementById('pwd-old') as HTMLInputElement | null;
+      const newInput = document.getElementById('pwd-new') as HTMLInputElement | null;
+      const confirmInput = document.getElementById('pwd-confirm') as HTMLInputElement | null;
+      if (!oldInput || !newInput || !confirmInput) return;
+
+      const oldPassword = oldInput.value;
+      const newPassword = newInput.value;
+      const confirmPassword = confirmInput.value;
+
+      if (newPassword.length < 6) {
+        sfx.cancel();
+        showAlert('新密码长度至少需要 6 位。', false);
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        sfx.cancel();
+        showAlert('两次输入的新密码不一致，请重新输入。', false);
+        return;
+      }
+      if (newPassword === oldPassword) {
+        sfx.cancel();
+        showAlert('新密码不能与当前密码相同。', false);
+        return;
+      }
+
+      const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const res = await rpg.changePassword(oldPassword, newPassword);
+        showAlert(res.ok ? `✓ ${res.msg}` : `❌ ${res.msg}`, res.ok);
+        if (res.ok) {
+          sfx.levelUp();
+          form.reset();
+        } else {
+          sfx.cancel();
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  </script>
+</BaseLayout>

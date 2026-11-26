@@ -1,0 +1,266 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, formatDate, readingTime, postHref, type Post } from '../../lib/posts';
+import { levelLabel, questTypeLabel } from '../../lib/labels';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const allPosts = await getPosts();
+const index = allPosts.findIndex((p) => p.id === post.id);
+const nextPost = allPosts[(index + 1) % allPosts.length];
+const toc = headings.filter((heading) => heading.depth === 2);
+const date = formatDate(post.data.date);
+const minutes = readingTime(post.body);
+const titleParts = post.data.title.split('：');
+const titleHead = titleParts[0];
+const titleTail = titleParts.slice(1).join('：');
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} bodyClass="page-story">
+  <main class="screen story-wrap">
+    <!-- Chapter Header Banner -->
+    <div class="chapter-head panel panel--dark">
+      <div class="chapter-head-main">
+        <div class="chapter-chips">
+          <span class={`content-type-pill ${post.data.contentType === 'article' ? 'is-article' : 'is-project'}`}>
+            {post.data.contentType === 'article' ? '📝 博客文章' : '📦 开源项目'}
+          </span>
+          <span class="chapter-label">{post.data.questId} · {questTypeLabel(post.data.questType)}</span>
+          <span class={`hq-rank rank-${post.data.rank.toLowerCase()}`}>评级 {post.data.rank}</span>
+          <span class="chapter-area"><Icon name="map" />{post.data.areaCn}</span>
+        </div>
+        <h1 class="story-title">{titleHead}{titleTail && '：'}{titleTail && <br />}{titleTail}</h1>
+        <div class="story-meta">
+          <span><Icon name="book" />{post.data.category}</span>
+          <span><Icon name="save" />{date}</span>
+          <span><Icon name="star" />{minutes} 分钟阅读</span>
+          <span><Icon name="shield" />推荐 {levelLabel(post.data.level)}</span>
+          <span class="story-reward-pill">🎁 项目打卡奖励：+{post.data.expReward} 经验 · +{post.data.goldReward} 金币 · 【{post.data.dropItemName}】</span>
+        </div>
+      </div>
+
+      <div class="chapter-head-actions">
+        <button type="button" class="btn btn-small" id="btn-reader-theme" data-reader-theme-btn>🌙 切换：深色暗夜终端</button>
+        <a class="btn btn-small" href="/posts/">← 返回仓库列表</a>
+      </div>
+    </div>
+
+    <div class="story-layout">
+      <!-- Main Article Parchment / Terminal Scroll -->
+      <article
+        class="reading panel"
+        id="story-article"
+        data-slug={post.id}
+        data-exp={post.data.expReward}
+        data-gold={post.data.goldReward}
+        data-item={post.data.dropItem}
+      >
+        <div class="exp-strip">
+          <span class="latin">阅读进度</span>
+          <div class="bar bar--gold"><i id="story-progress" style="width:0%"></i></div>
+          <span class="lv" id="story-progress-pct">0%</span>
+        </div>
+
+        <div class="intro-dialog">
+          <img class="portrait" src="/assets/avatar.svg" alt={`${site.author}的头像`} />
+          <div class="intro-copy">
+            <strong>作者 {site.author} · 仓库导读</strong>
+            <p data-type>{post.data.npcIntro || post.data.description}</p>
+          </div>
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <!-- Interactive Project Check-in Checkpoint -->
+        <div class="campfire-checkpoint">
+          <div class="checkpoint-top">
+            <div class="checkpoint-fire">📌</div>
+            <div class="checkpoint-info">
+              <span class="kicker">REPOSITORY CHECK-IN // 永久限 1 次</span>
+              <h3>仓库项目打卡点 · 记录你的阅读足迹</h3>
+              <p>
+                每个仓库项目在当前账号下永久可打卡 1 次！点击下方按钮完成本项目打卡，立即领取
+                <b>+{post.data.expReward} 经验</b>、<b>+{post.data.goldReward} 金币</b> 与项目信物
+                <b>【{post.data.dropItemName}】</b>！
+              </p>
+            </div>
+          </div>
+
+          <div class="checkpoint-actions">
+            <button type="button" class="btn btn--gold" id="btn-complete-quest">
+              ✅ 直接完成本项目打卡 (+{post.data.expReward} 经验)
+            </button>
+            <button
+              type="button"
+              class="btn btn--brick"
+              data-fight-boss={post.data.bossId}
+              data-project-slug={post.id}
+              data-project-checkin-btn={post.id}
+            >
+              ⚡ 趣味互动完成本项目打卡
+            </button>
+            <button
+              type="button"
+              class="btn btn--like"
+              data-project-like-btn={post.id}
+            >
+              👍 点赞 (<span data-project-like-count={post.id}>42</span>)
+            </button>
+          </div>
+
+          <!-- In-place Gold Unlock Bar for Project Likes (shown when like-feature is locked) -->
+          <div class="inplace-unlock-strip" id="like-unlock-strip" hidden>
+            <span>🔒 <b>项目点赞权限待激活：</b>消耗 <b>30 金币</b>永久解锁全站开源项目点赞与热度助威功能（当前金币：<b data-rpg-gold>---</b>）</span>
+            <button type="button" class="btn btn-small btn--gold" data-unlock-feature="like-feature">
+              🔓 消耗 30 金币立即解锁点赞
+            </button>
+          </div>
+        </div>
+
+        <!-- Gold-Unlocked Pixel Project Comment Section / Message Board -->
+        <section class="project-comments-board" id="project-comments-section" data-comment-slug={post.id}>
+          <div class="pcb-head">
+            <div>
+              <span class="kicker">PIXEL MESSAGE BOARD // 仓库互动评论区</span>
+              <h3>💬 开发者留言与技术讨论 (<span id="project-comment-count">0</span>)</h3>
+            </div>
+            <span class="pcb-perm-badge" id="comment-perm-badge">🔒 待解锁评论权限</span>
+          </div>
+
+          <!-- In-place Gold Unlock Mask (shown when not logged in or comment-feature is locked) -->
+          <div class="inplace-unlock-mask" id="comment-unlock-mask">
+            <div class="ium-icon">💬</div>
+            <div class="ium-body">
+              <strong id="comment-mask-title">🔒 项目评论功能需消耗 50 金币永久解锁</strong>
+              <p id="comment-mask-desc">
+                解锁【💬 项目评论与像素留言板权限】后，你可在全站任意开源仓库章节下发表技术评论、粘贴心情标签，并展示你的账号专属头衔！（当前持有金币：<b data-rpg-gold>---</b>）
+              </p>
+            </div>
+            <div class="ium-actions">
+              <button type="button" class="btn btn--gold" id="btn-inplace-unlock-comment" data-unlock-feature="comment-feature">
+                🔓 消耗 50 金币立即解锁评论功能
+              </button>
+            </div>
+          </div>
+
+          <!-- Unlocked Pixel Comment Composer Form -->
+          <form class="pixel-comment-form" id="form-project-comment" hidden>
+            <div class="pcf-top">
+              <div class="pcf-author">
+                <span>👤 留言账号：<b data-rpg-user>开发者</b></span>
+                <span class="user-title-pill" data-rpg-title-badge>Lv.01 探索者</span>
+              </div>
+              <div class="pcf-moods" id="comment-mood-selector">
+                <span>心情标签：</span>
+                <button type="button" class="mood-chip is-active" data-mood="🔥 硬核实用">🔥 硬核实用</button>
+                <button type="button" class="mood-chip" data-mood="🚀 已 Star">🚀 已 Star</button>
+                <button type="button" class="mood-chip" data-mood="💡 思路清奇">💡 思路清奇</button>
+                <button type="button" class="mood-chip" data-mood="🛠️ 催更支持">🛠️ 催更支持</button>
+              </div>
+            </div>
+            <textarea
+              id="comment-content-input"
+              rows="3"
+              maxlength="300"
+              placeholder="写下你对这个开源项目的想法、使用体验或技术建议（支持最多 300 字）..."
+              required
+            ></textarea>
+            <div class="pcf-foot">
+              <small>💡 每发表一条评论可获得 +20 经验，评论永久保存在你的账号与本仓库下。</small>
+              <button type="submit" class="btn btn--gold">💬 发表像素评论 (+20 经验)</button>
+            </div>
+          </form>
+
+          <!-- Comments Feed -->
+          <div class="pixel-comments-list" id="project-comments-list"></div>
+        </section>
+
+        <div class="story-end">
+          <div class="save-point">
+            <Icon name="save" />
+            <div>
+              <b>账号打卡自动同步</b>
+              <small>{date} · {site.location}</small>
+            </div>
+          </div>
+          {nextPost && (
+            <a class="next-quest" href={postHref(nextPost)}>
+              <div>
+                <span class="latin">下一个仓库 // {nextPost.data.questId}</span>
+                <b>{nextPost.data.title}</b>
+              </div>
+              <Icon name="arrow" class="icon-24" />
+            </a>
+          )}
+        </div>
+      </article>
+
+      <!-- Right Sidebar: Chapter TOC, Project Check-in Card, Tags & Live Status -->
+      <aside class="story-side">
+        <div class="side-panel panel">
+          <h3><Icon name="map" />文档目录</h3>
+          <nav class="toc">
+            {toc.map((heading) => <a href={`#${heading.slug}`}>{heading.text}</a>)}
+          </nav>
+        </div>
+
+        <!-- Project Check-in Widget -->
+        <div class="side-panel panel panel--dark">
+          <h3><Icon name="sword" />本项目打卡状态</h3>
+          <div class="side-boss-box">
+            <strong class="side-boss-name">{titleHead}</strong>
+            <span class="side-boss-title">每个账号永久限打卡 1 次</span>
+            <p class="side-boss-desc">打卡后将永久记录在你的账号面板中。等作者更新新仓库后可继续打卡新项目。</p>
+            <button
+              type="button"
+              class="btn btn-small btn--brick"
+              style="width:100%"
+              data-fight-boss={post.data.bossId}
+              data-project-slug={post.id}
+              data-project-checkin-btn={post.id}
+            >
+              ✅ 进行项目打卡 (+{post.data.expReward} 经验)
+            </button>
+          </div>
+        </div>
+
+        <div class="side-panel panel">
+          <h3><Icon name="chest" />技术标签</h3>
+          <div class="items">
+            {post.data.tags.map((tag) => (
+              <span class="item-chip"><Icon name="key" />{tag}</span>
+            ))}
+          </div>
+        </div>
+
+        <div class="exp-card panel panel--dark">
+          <div class="exp-card-row">
+            <span class="latin">当前账号状态</span>
+            <b>等级 <span data-rpg-lv>01</span></b>
+          </div>
+          <div class="bar bar--gold"><i data-rpg-exp-bar style="width:30%"></i></div>
+          <div class="latin" style="margin-top: 8px; color: #b8c0e0">
+            经验: <span data-rpg-exp-text>45 / 150</span> · 金币: <span data-rpg-gold>080</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</BaseLayout>

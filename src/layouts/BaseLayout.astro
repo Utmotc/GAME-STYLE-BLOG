@@ -1,0 +1,82 @@
+---
+import Hud from '../components/Hud.astro';
+import Boot from '../components/Boot.astro';
+import Pause from '../components/Pause.astro';
+import BattleModal from '../components/BattleModal.astro';
+import CheckInModal from '../components/CheckInModal.astro';
+import ShopModal from '../components/ShopModal.astro';
+import PixelFooter from '../components/PixelFooter.astro';
+import PixelCursor from '../components/PixelCursor.astro';
+import { site } from '../data/site';
+import '../styles/pixel.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+  chrome?: boolean;
+  bootText?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  bodyClass = '',
+  chrome = true,
+  bootText = '正在加载开源谷...',
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
+const siteUrl = Astro.site ?? new URL('http://localhost:4321');
+const canonical = new URL(Astro.url.pathname, siteUrl);
+const ogImage = new URL('/og.png', siteUrl);
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-time="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} · RSS`} href="/rss.xml" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="preload" href="/fonts/zpix.ttf" as="font" type="font/ttf" crossorigin="anonymous" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#14182E" />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body class={bodyClass}>
+    <Boot text={bootText} />
+    <div id="icon-sprite" hidden></div>
+    <div class="sky-backdrop" aria-hidden="true"></div>
+    {chrome && <Hud />}
+    <slot />
+    {chrome && <PixelFooter />}
+    {chrome && <Pause />}
+    <BattleModal />
+    <CheckInModal />
+    <ShopModal />
+    <div class="wipe" id="wipe"></div>
+    <PixelCursor />
+    <script>
+      import '../scripts/pixel';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+---
+import type { Post } from '../lib/posts';
+import Enso from './Enso.astro';
+import Seal from './Seal.astro';
+
+interface Props {
+  post: Post;
+  index?: number;
+}
+
+const { post, index = 1 } = Astro.props;
+const motif = post.data.cover;
+const glyph = post.data.coverGlyph;
+const note = post.data.coverNote;
+const lines = post.data.coverLines ?? ['一', '二', '三', '四', '五'];
+const no = String(index).padStart(2, '0');
+---
+
+<figure class:list={['cover', `cover--${motif}`]} data-cover aria-label={`${post.data.title}的封面`}>
+  <span class="cover__index">NO. {no}</span>
+
+  {motif === 'grid' && (
+    <>
+      <span class="cover__grid" aria-hidden="true"></span>
+      <span class="cover__dots" aria-hidden="true">
+        {Array.from({ length: 42 }, (_, i) => (
+          <i class:list={{ 'is-red': i < 7 }}></i>
+        ))}
+      </span>
+      <span class="cover__glyph" aria-hidden="true">{glyph}</span>
+      {note && (
+        <span class="cover__note" aria-hidden="true">
+          {note}
+          <em>entries</em>
+        </span>
+      )}
+    </>
+  )}
+
+  {motif === 'enso' && (
+    <>
+      <span class="cover__glyph cover__glyph--solid" aria-hidden="true">{glyph}</span>
+      <Enso class="cover__enso" />
+    </>
+  )}
+
+  {motif === 'stack' && (
+    <>
+      <span class="cover__glyph" aria-hidden="true">{glyph}</span>
+      <span class="cover__stack" aria-hidden="true">
+        {lines.map((line, i) => (
+          <span class:list={['cover__strip', { 'cover__strip--red': i === 4 }]}>
+            <span>{line}</span>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+          </span>
+        ))}
+      </span>
+    </>
+  )}
+
+  <figcaption class="cover__caption">
+    <span>{post.data.category}</span>
+    <span>阅读</span>
+  </figcaption>
+  <Seal char="砚" size={34} class="cover__seal" />
+</figure>

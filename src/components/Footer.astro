@@ -1,0 +1,54 @@
+---
+import Seal from './Seal.astro';
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <a class="footer__brand brand" href="/" aria-label={`${site.name} 首页`}>
+          <span class="brand__seal" aria-hidden="true">砚</span>
+          <span>
+            <span class="brand__name">{site.name}</span>
+            <span class="brand__en" style="display:block;margin-top:8px">{site.en}</span>
+          </span>
+        </a>
+        <p class="footer__saying">{site.tagline}</p>
+        <div style="margin-top:24px">
+          <Seal char="余" size={40} />
+        </div>
+      </div>
+
+      <div>
+        <p class="footer__label">目录 / Index</p>
+        <div class="footer__links">
+          <a href="/">首页</a>
+          <a href="/posts/">文章</a>
+          <a href="/about/">关于</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
+      </div>
+
+      <div>
+        <p class="footer__label">联络 / Contact</p>
+        <div class="footer__links">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+        <div class="footer__meta" style="margin-top:22px">
+          <span>{site.location} · 中国</span>
+          <span>写作、产品与一些不着急的事</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© {year} {site.name}. 保留所有文字与呼吸。</span>
+      <span>Astro · GSAP · 一点墨</span>
+      <button type="button" data-to-top class="footer__links" style="font-size:9px;letter-spacing:.12em;text-transform:uppercase">回到顶部 ↑</button>
+    </div>
+  </div>
+
+  <span class="vertical footer__vertical" aria-hidden="true">余白 / MA</span>
+</footer>

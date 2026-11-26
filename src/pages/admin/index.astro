@@ -1,0 +1,1415 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+---
+
+<BaseLayout title="后台管理控制台 // UTMOTC 开源工坊" description="UTMOTC 像素博客后台管理系统：仓库项目发布、每日签到与项目打卡监控、用户管理与站点配置。" bodyClass="page-admin">
+  <main class="screen admin-screen">
+    <!-- Auth Guard: hides console content until the admin role is verified -->
+    <div class="admin-guard-mask" id="admin-guard-mask">
+      <div class="agm-box panel panel--dark">
+        <span class="kicker">ADMIN SECURITY CHECK</span>
+        <h2>🛡️ 正在校验管理员身份…</h2>
+        <p id="admin-guard-text">仅作者管理员账号可访问后台控制台，普通账号请使用管理员账号登录。</p>
+      </div>
+    </div>
+
+    <!-- Top Admin Command Bar -->
+    <header class="admin-topbar panel panel--dark">
+      <div class="admin-topbar-left">
+        <span class="admin-status-dot"></span>
+        <div>
+          <span class="kicker">PIXEL CMS & CHECK-IN CONSOLE v2.0</span>
+          <h1>🛡️ {site.name} · 后台管理控制台</h1>
+        </div>
+      </div>
+
+      <div class="admin-topbar-right">
+        <span class="admin-badge">👑 管理员：<b id="admin-current-name">UTMOTC</b></span>
+        <button type="button" class="btn btn-small" data-rpg-time-btn>☀️ 浅色</button>
+        <a href="/" class="btn btn-small btn--gold">🗺️ 查看前台站点</a>
+        <button type="button" class="btn btn-small btn--brick" id="btn-admin-logout">🚪 退出后台</button>
+      </div>
+    </header>
+
+    <div class="admin-shell">
+      <!-- Left Sidebar Navigation -->
+      <aside class="admin-sidebar panel">
+        <div class="admin-nav-title">CONSOLE MODULES // 管理模块</div>
+        <nav class="admin-nav" aria-label="后台管理菜单">
+          <button type="button" class="admin-nav-btn is-active" data-admin-nav="dashboard">
+            <span>📊</span>
+            <div>
+              <strong>仪表盘总览</strong>
+              <small>核心数据与签到趋势</small>
+            </div>
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-nav="projects">
+            <span>📦</span>
+            <div>
+              <strong>仓库项目管理</strong>
+              <small>发布新项目供用户打卡</small>
+            </div>
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-nav="checkins">
+            <span>📅</span>
+            <div>
+              <strong>签到与打卡监控</strong>
+              <small>每日签到与永久打卡记录</small>
+            </div>
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-nav="users">
+            <span>👥</span>
+            <div>
+              <strong>用户账号管理</strong>
+              <small>账号列表、权限与金币</small>
+            </div>
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-nav="items">
+            <span>🎒</span>
+            <div>
+              <strong>道具与成就配置</strong>
+              <small>商店物品与成就徽章</small>
+            </div>
+          </button>
+          <button type="button" class="admin-nav-btn" data-admin-nav="settings">
+            <span>⚙️</span>
+            <div>
+              <strong>站点与系统设置</strong>
+              <small>主题、备份与全局参数</small>
+            </div>
+          </button>
+        </nav>
+
+        <div class="admin-sidebar-foot">
+          <p>💡 <b>打卡规则说明：</b></p>
+          <small>• 每日签到：每账号每天限 1 次</small>
+          <small>• 项目打卡：每账号每项目永久限 1 次；在此发布新项目后，用户即可打卡新项目！</small>
+        </div>
+      </aside>
+
+      <!-- Right Main Workspace -->
+      <div class="admin-workspace">
+        <!-- ================================================================
+             MODULE 1: DASHBOARD OVERVIEW
+             ================================================================ -->
+        <section class="admin-section" data-admin-section="dashboard">
+          <div class="admin-kpi-grid">
+            <div class="admin-kpi-card panel">
+              <span class="kicker">REPOSITORIES</span>
+              <strong id="kpi-total-projects">3</strong>
+              <p>公开开源仓库项目总数</p>
+            </div>
+            <div class="admin-kpi-card panel">
+              <span class="kicker">REGISTERED USERS</span>
+              <strong id="kpi-total-users">2</strong>
+              <p>已注册通行证账号数</p>
+            </div>
+            <div class="admin-kpi-card panel">
+              <span class="kicker">DAILY CHECK-INS</span>
+              <strong id="kpi-total-checkins">3</strong>
+              <p>全站累计每日签到人次</p>
+            </div>
+            <div class="admin-kpi-card panel">
+              <span class="kicker">PROJECT CHECK-INS</span>
+              <strong id="kpi-total-proj-checkins">1</strong>
+              <p>仓库项目永久打卡总次数</p>
+            </div>
+          </div>
+
+          <p class="panel-note" id="admin-remote-hint" hidden>
+            <span class="page-badge page-badge--gold">☁️ 服务器模式</span>
+            仪表盘 KPI、近 7 日签到趋势与账号数据均实时读取自后端 API，所有管理操作会直接写入云端数据库。
+          </p>
+
+          <div class="admin-dash-grid">
+            <!-- 7-Day Check-in Pixel Bar Chart -->
+            <div class="admin-panel-box panel">
+              <div class="apb-head">
+                <div>
+                  <span class="kicker">ATTENDANCE ANALYTICS</span>
+                  <h3>📈 近 7 日全站每日签到趋势</h3>
+                </div>
+                <button type="button" class="btn btn-small btn--gold" id="dash-btn-checkin-now">
+                  📅 今日一键签到
+                </button>
+              </div>
+              <div class="admin-bar-chart" id="admin-chart-bars"></div>
+            </div>
+
+            <!-- Quick Actions & Project Check-in Leaderboard -->
+            <div class="admin-panel-box panel">
+              <div class="apb-head">
+                <div>
+                  <span class="kicker">PROJECT COMPLETION</span>
+                  <h3>📦 各仓库项目打卡热度</h3>
+                </div>
+                <button type="button" class="btn btn-small btn--brick" id="dash-btn-new-proj">
+                  + 发布新仓库项目
+                </button>
+              </div>
+              <div class="admin-proj-rank" id="admin-project-rank-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE 2: REPOSITORY PROJECTS & BLOG ARTICLES MANAGEMENT (CRUD)
+             ================================================================ -->
+        <section class="admin-section" data-admin-section="projects" hidden>
+          <div class="admin-panel-box panel">
+            <div class="apb-head">
+              <div>
+                <span class="kicker">REPOSITORIES & BLOG ARTICLES CRUD</span>
+                <h3>📦 开源项目与普通博客文章管理（支持发布项目或文章）</h3>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-small btn--gold" id="btn-toggle-proj-form">
+                  + 发布新开源项目
+                </button>
+                <button type="button" class="btn btn-small btn--brick" id="btn-new-article-form">
+                  📝 发布普通博客文章
+                </button>
+              </div>
+            </div>
+
+            <!-- Create / Edit Project or Blog Article Form -->
+            <form class="admin-form-box" id="form-admin-project" hidden>
+              <h4 id="pf-form-heading">✨ 发布 / 编辑开源项目或普通博客文章</h4>
+              <div class="admin-form-grid">
+                <div class="pixel-field">
+                  <label>📄 内容类型 (开源项目 / 博客文章)</label>
+                  <select id="pf-content-type">
+                    <option value="project">📦 开源项目 (GitHub Repository)</option>
+                    <option value="article">📝 普通博客文章 (Blog Article)</option>
+                  </select>
+                </div>
+                <div class="pixel-field">
+                  <label>编号 (项目如 Q-04 / 文章如 A-01)</label>
+                  <input type="text" id="pf-quest-id" value="Q-04" required />
+                </div>
+                <div class="pixel-field">
+                  <label>URL 标识 Slug (英文/短横线)</label>
+                  <input type="text" id="pf-slug" placeholder="例如: tauri-notes 或 rust-essay" required />
+                </div>
+                <div class="pixel-field">
+                  <label>标题 (项目名或文章标题)</label>
+                  <input type="text" id="pf-title" placeholder="例如: 为什么我用 Tauri 2 重构了桌面端小工具" required />
+                </div>
+                <div class="pixel-field">
+                  <label>技术分类 / 栏目</label>
+                  <input type="text" id="pf-category" value="Rust / Tauri" required />
+                </div>
+                <div class="pixel-field">
+                  <label>内容评级</label>
+                  <select id="pf-rank">
+                    <option value="S">S 级 (核心主线 / 深度长文)</option>
+                    <option value="A">A 级 (精选项目 / 技术笔记)</option>
+                    <option value="B">B 级 (实验工具 / 日常随笔)</option>
+                  </select>
+                </div>
+                <div class="pixel-field">
+                  <label>所属区域 / 专栏</label>
+                  <input type="text" id="pf-area" value="开源桌面工坊" required />
+                </div>
+                <div class="pixel-field">
+                  <label>打卡经验奖励 (EXP)</label>
+                  <input type="number" id="pf-exp" value="160" required />
+                </div>
+                <div class="pixel-field">
+                  <label>打卡金币奖励 (GOLD)</label>
+                  <input type="number" id="pf-gold" value="70" required />
+                </div>
+                <div class="pixel-field">
+                  <label>打卡纪念信物名称</label>
+                  <input type="text" id="pf-item-name" value="Tauri 工作台" required />
+                </div>
+                <div class="pixel-field">
+                  <label>访问权限</label>
+                  <select id="pf-secret">
+                    <option value="false">公开内容 (直接可阅读与打卡)</option>
+                    <option value="true">隐藏内容 (需密钥或金币解锁)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pixel-field" style="margin-top:10px;">
+                <label>一句话摘要简介 (显示在列表卡片与详情摘要)</label>
+                <input
+                  type="text"
+                  id="pf-desc"
+                  placeholder="简要描述这个开源项目或这篇博客文章的核心内容..."
+                  required
+                />
+              </div>
+
+              <div class="pixel-field" style="margin-top:10px;">
+                <label>详细正文内容 (支持多段落文章正文或项目 README 文档)</label>
+                <textarea
+                  id="pf-body"
+                  rows="5"
+                  placeholder="在这里输入博客文章正文或开源项目的详细说明..."
+                ></textarea>
+              </div>
+
+              <div class="admin-form-actions">
+                <button type="submit" class="btn btn-small btn--gold">💾 保存并立即发布到前台</button>
+                <button type="button" class="btn btn-small" id="btn-cancel-proj-form">取消</button>
+              </div>
+            </form>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>类型</th>
+                    <th>编号</th>
+                    <th>标题 / Slug</th>
+                    <th>分类</th>
+                    <th>评级</th>
+                    <th>打卡奖励</th>
+                    <th>已打卡账号数</th>
+                    <th>当前账号状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-projects-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE 3: DAILY CHECK-IN & PROJECT CHECK-IN RECORDS
+             ================================================================ -->
+        <section class="admin-section" data-admin-section="checkins" hidden>
+          <div class="admin-panel-box panel">
+            <div class="apb-head">
+              <div>
+                <span class="kicker">ATTENDANCE & CLOCK-IN AUDIT</span>
+                <h3>📅 用户每日签到与仓库项目打卡明细</h3>
+              </div>
+              <button type="button" class="btn btn-small btn--gold" data-open-checkin>
+                📅 打开前台签到日历预览
+              </button>
+            </div>
+            <p class="panel-note">
+              💡 管理员可在此查看每个账号的**今日签到状态（每天限1次）**及**已打卡仓库项目（每账号每项目永久限1次）**，支持手动补签或重置某用户的项目打卡记录以便重新测试。
+            </p>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>账号 / 昵称</th>
+                    <th>今日签到 (<span id="admin-today-date"></span>)</th>
+                    <th>累计签到天数</th>
+                    <th>已永久打卡的仓库项目</th>
+                    <th>管理操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-checkins-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE 4: USER ACCOUNTS MANAGEMENT
+             ================================================================ -->
+        <section class="admin-section" data-admin-section="users" hidden>
+          <div class="admin-panel-box panel">
+            <div class="apb-head">
+              <div>
+                <span class="kicker">USER PASSPORT DIRECTORY</span>
+                <h3>👥 注册用户与通行证账号管理</h3>
+              </div>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>用户名</th>
+                    <th>显示昵称 / 头衔</th>
+                    <th>角色</th>
+                    <th>等级 / 金币</th>
+                    <th>已解锁网站权限</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="apb-head" style="margin-top:24px;">
+              <div>
+                <span class="kicker">PIXEL COMMENTS MODERATION</span>
+                <h3>💬 全站仓库项目像素评论管理</h3>
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>所属项目</th>
+                    <th>评论用户 / 头衔</th>
+                    <th>心情标签</th>
+                    <th>评论内容</th>
+                    <th>时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-comments-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE 5: ITEMS & ACHIEVEMENTS CONFIG
+             ================================================================ -->
+        <section class="admin-section" data-admin-section="items" hidden>
+          <div class="admin-panel-box panel">
+            <div class="apb-head">
+              <div>
+                <span class="kicker">WORKSHOP GEAR & BADGES</span>
+                <h3>🎒 工具商店道具与成就图鉴管理</h3>
+              </div>
+              <button type="button" class="btn btn-small btn--gold" id="btn-grant-all-items">
+                🎁 一键为当前账号解锁全部道具
+              </button>
+            </div>
+
+            <div class="admin-items-grid" id="admin-items-list"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE 6: SITE & THEME SETTINGS
+             ================================================================ -->
+        <section class="admin-section" data-admin-section="settings" hidden>
+          <div class="admin-panel-box panel">
+            <div class="apb-head">
+              <div>
+                <span class="kicker">GLOBAL CONFIGURATION</span>
+                <h3>⚙️ 站点动态参数、作者档案、浅色/深色主题与数据备份</h3>
+              </div>
+            </div>
+
+            <div class="admin-settings-grid">
+              <div class="pixel-field">
+                <label>站点名称</label>
+                <input type="text" id="set-site-name" value={site.name} />
+              </div>
+              <div class="pixel-field">
+                <label>作者昵称</label>
+                <input type="text" id="set-site-author" value={site.author} />
+              </div>
+              <div class="pixel-field">
+                <label>作者角色头衔</label>
+                <input type="text" id="set-site-role" value={site.role} />
+              </div>
+              <div class="pixel-field">
+                <label>所在城市 / 位置</label>
+                <input type="text" id="set-site-location" value={site.location} />
+              </div>
+              <div class="pixel-field">
+                <label>GitHub 仓库主页</label>
+                <input type="text" id="set-site-github" value={site.github} />
+              </div>
+              <div class="pixel-field">
+                <label>首页标语 (Tagline)</label>
+                <input type="text" id="set-site-tagline" value={site.tagline} />
+              </div>
+            </div>
+
+            <div class="pixel-field" style="margin-top:12px;">
+              <label>站点与作者简介 (显示在首页作者卡与关于页)</label>
+              <input type="text" id="set-site-desc" value={site.description} />
+            </div>
+
+            <div class="pixel-field" style="margin-top:12px;">
+              <label>作者手记正文 (显示在作者档案页“作者手记”板块)</label>
+              <textarea id="set-site-bio" rows="3"></textarea>
+            </div>
+
+            <div class="pixel-field" style="margin-top:12px;">
+              <label>当前全站外观主题 (浅色 / 深色)</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-small btn--gold" data-set-theme="light">
+                  ☀️ 设为浅色主题 (Light)
+                </button>
+                <button type="button" class="btn btn-small" data-set-theme="dark">
+                  🌙 设为深色主题 (Dark)
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-form-actions" style="margin-top:18px;">
+              <button type="button" class="btn btn--gold" id="btn-save-settings">
+                💾 保存并同步全站参数
+              </button>
+              <button type="button" class="btn" id="btn-export-json">
+                📥 导出全站签到与项目数据 (JSON)
+              </button>
+              <button type="button" class="btn btn--brick" data-rpg-reset-btn>
+                🗑️ 重置所有本地测试数据
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    import { site } from '../../data/site';
+    import { rpg, sfx, formatLocalYMD, type ProjectMeta } from '../../scripts/rpg-engine';
+    import { apiClient } from '../../scripts/api-client';
+
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);
+    const $$ = <T extends HTMLElement = HTMLElement>(s: string) => Array.from(document.querySelectorAll<T>(s));
+
+    /** 后台登录标记（与 /admin/login/ 保持一致，仅用于本地会话提示） */
+    const ADMIN_SESSION_KEY = 'utmotc_admin_session_v1';
+
+    /**
+     * 统一的后台刷新入口：
+     * - 远程模式：先等待后端 CMS 四张表刷新完成，再整体重绘
+     * - 本地模式：直接重绘 localStorage 数据（行为与改造前一致）
+     */
+    async function refreshAdminData(): Promise<void> {
+      if (rpg.isRemote) {
+        try {
+          await rpg.loadAdminData();
+        } catch (err) {
+          console.warn('[admin] 加载后端后台数据失败', err);
+        }
+      }
+      renderAllAdminData();
+    }
+
+    /** 下载 JSON 文件（本地导出与服务器导出共用） */
+    function downloadJsonFile(data: unknown, filename: string): void {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /** 后端 lastLoginAt (ISO) -> 紧凑展示 */
+    function formatLastLogin(value: string): string {
+      return value.replace('T', ' ').replace(/\.\d+Z?$/, '').slice(0, 16);
+    }
+
+    // Switch sidebar sections
+    function switchSection(sectionId: string) {
+      sfx.blip();
+      $$('[data-admin-nav]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.adminNav === sectionId);
+      });
+      $$('[data-admin-section]').forEach((sec) => {
+        sec.hidden = sec.dataset.adminSection !== sectionId;
+      });
+      renderAllAdminData();
+    }
+
+    $$('[data-admin-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.adminNav) switchSection(btn.dataset.adminNav);
+      });
+    });
+
+    // Quick jump buttons on dashboard
+    $('#dash-btn-new-proj')?.addEventListener('click', () => {
+      switchSection('projects');
+      const form = $('#form-admin-project');
+      if (form) form.hidden = false;
+    });
+
+    $('#dash-btn-checkin-now')?.addEventListener('click', async () => {
+      await rpg.completeDailyCheckIn('后台控制台快捷签到');
+      await refreshAdminData();
+    });
+
+    $('#btn-admin-logout')?.addEventListener('click', () => {
+      window.localStorage.removeItem(ADMIN_SESSION_KEY);
+      // 退出后台同时退出账号，避免管理员登录页因“已登录管理员”自动跳回后台
+      rpg.logout();
+      sfx.cancel();
+      window.location.href = '/admin/login/';
+    });
+
+    // Toggle New Project / Blog Article Form
+    const applyFormTypePreset = (cType: 'project' | 'article') => {
+      const sel = $('#pf-content-type') as HTMLSelectElement | null;
+      const qid = $('#pf-quest-id') as HTMLInputElement | null;
+      const cat = $('#pf-category') as HTMLInputElement | null;
+      const area = $('#pf-area') as HTMLInputElement | null;
+      const item = $('#pf-item-name') as HTMLInputElement | null;
+      const heading = $('#pf-form-heading');
+      if (sel) sel.value = cType;
+      if (cType === 'article') {
+        if (heading) heading.textContent = '📝 发布普通博客文章 (Blog Article)';
+        if (qid && qid.value.startsWith('Q-')) qid.value = 'A-01';
+        if (cat && cat.value === 'Rust / Tauri') cat.value = '技术随笔 / 博客';
+        if (area && area.value === '开源桌面工坊') area.value = '开源谷书斋';
+        if (item && item.value === 'Tauri 工作台') item.value = '阅读笔记书签';
+      } else {
+        if (heading) heading.textContent = '📦 发布开源仓库项目 (GitHub Repository)';
+        if (qid && qid.value.startsWith('A-')) qid.value = 'Q-04';
+        if (cat && cat.value === '技术随笔 / 博客') cat.value = 'Rust / Tauri';
+        if (area && area.value === '开源谷书斋') area.value = '开源桌面工坊';
+        if (item && item.value === '阅读笔记书签') item.value = 'Tauri 工作台';
+      }
+    };
+
+    $('#pf-content-type')?.addEventListener('change', (e) => {
+      const val = (e.target as HTMLSelectElement).value as 'project' | 'article';
+      applyFormTypePreset(val);
+    });
+
+    $('#btn-toggle-proj-form')?.addEventListener('click', () => {
+      sfx.blip();
+      const form = $('#form-admin-project');
+      applyFormTypePreset('project');
+      if (form) form.hidden = false;
+    });
+    $('#btn-new-article-form')?.addEventListener('click', () => {
+      sfx.blip();
+      const form = $('#form-admin-project');
+      applyFormTypePreset('article');
+      if (form) form.hidden = false;
+    });
+    $('#btn-cancel-proj-form')?.addEventListener('click', () => {
+      const form = $('#form-admin-project');
+      if (form) form.hidden = true;
+    });
+
+    // Handle New Project or Blog Article Creation
+    $('#form-admin-project')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const contentType = ((($('#pf-content-type') as HTMLSelectElement)?.value || 'project') as
+        | 'project'
+        | 'article');
+      const questId =
+        ($('#pf-quest-id') as HTMLInputElement).value.trim() ||
+        (contentType === 'article' ? 'A-01' : 'Q-04');
+      const rawSlug = ($('#pf-slug') as HTMLInputElement).value.trim().toLowerCase();
+      const slug = rawSlug.replace(/[^a-z0-9-_]/g, '-') || `post-${Date.now()}`;
+      const title = ($('#pf-title') as HTMLInputElement).value.trim();
+      const category = ($('#pf-category') as HTMLInputElement).value.trim();
+      const rank = (($('#pf-rank') as HTMLSelectElement).value || 'A') as 'S' | 'A' | 'B';
+      const areaCn = ($('#pf-area') as HTMLInputElement).value.trim();
+      const expReward = Number(($('#pf-exp') as HTMLInputElement).value || 150);
+      const goldReward = Number(($('#pf-gold') as HTMLInputElement).value || 60);
+      const dropItemName = ($('#pf-item-name') as HTMLInputElement).value.trim() || '开源徽章';
+      const secret = ($('#pf-secret') as HTMLSelectElement).value === 'true';
+      const description = ($('#pf-desc') as HTMLInputElement).value.trim();
+      const body = ($('#pf-body') as HTMLTextAreaElement).value.trim() || description;
+
+      const newProj: ProjectMeta = {
+        slug,
+        contentType,
+        questId,
+        title,
+        category,
+        rank,
+        areaCn,
+        expReward,
+        goldReward,
+        dropItem: 'rune-reducer',
+        dropItemName,
+        bossId: 'feature-creep',
+        secret,
+        description,
+        body,
+        date: formatLocalYMD(),
+        isCustom: true,
+      };
+
+      const typeName = contentType === 'article' ? '博客文章' : '开源项目';
+      if (rpg.isRemote) {
+        // 远程模式：一律通过后端 CMS 接口创建/更新，禁止再写 localStorage
+        const saved = await rpg.adminSavePost(newProj);
+        if (!saved.ok) {
+          sfx.cancel();
+          rpg.toast(`⚠️ 保存失败：${saved.message || '服务器拒绝了本次操作'}`, 'warn');
+          return;
+        }
+      } else {
+        const customList = rpg.getCustomProjects();
+        const existingIdx = customList.findIndex((p) => p.slug === slug);
+        if (existingIdx >= 0) {
+          customList[existingIdx] = newProj;
+        } else {
+          customList.push(newProj);
+        }
+        rpg.saveCustomProjects(customList);
+      }
+
+      sfx.levelUp();
+      rpg.toast(`🎉 已发布新${typeName}【${title}】！现在所有用户都可以阅读并进行打卡了！`, 'ach');
+      ($('#form-admin-project') as HTMLElement).hidden = true;
+      await refreshAdminData();
+    });
+
+    // Render all Admin sections
+    function renderAllAdminData() {
+      const users = rpg.getAllUsers();
+      const projects = rpg.getAllProjects();
+      const todayStr = rpg.getTodayStr();
+      // 远程模式：仪表盘统计以后端聚合结果为准；本地模式保持原有计算方式
+      const dashboard = rpg.isRemote ? rpg.adminDashboard : null;
+      const totals = dashboard?.totals;
+
+      const remoteHintEl = $('#admin-remote-hint');
+      if (remoteHintEl) remoteHintEl.hidden = !rpg.isRemote;
+
+      // 远程模式：最近登录时间（后端 AdminUserSummary.lastLoginAt）
+      const lastLoginMap = new Map<string, string>();
+      if (rpg.isRemote) {
+        rpg.adminUsers.forEach((u) => {
+          if (u.lastLoginAt) lastLoginMap.set(u.username, u.lastLoginAt);
+        });
+      }
+
+      // 项目打卡人数：远程优先使用后端热度统计，本地沿用账号数组计算
+      const serverCheckinCount = new Map<string, number>();
+      const serverLikesCount = new Map<string, number>();
+      if (dashboard?.hotPosts) {
+        dashboard.hotPosts.forEach((h) => {
+          serverCheckinCount.set(h.slug, Number(h.checkinsCount) || 0);
+          serverLikesCount.set(h.slug, Number(h.likesCount) || 0);
+        });
+      }
+      const projectCheckinCount = (slug: string): number => {
+        if (rpg.isRemote && serverCheckinCount.has(slug)) return serverCheckinCount.get(slug)!;
+        let count = users.filter((u) => (u.save.checkedProjects || []).includes(slug)).length;
+        if (!rpg.isRemote && !rpg.isLoggedIn() && rpg.state.checkedProjects.includes(slug)) count += 1;
+        return count;
+      };
+
+      const todayDateEl = $('#admin-today-date');
+      if (todayDateEl) todayDateEl.textContent = todayStr;
+
+      // 1. KPI counts
+      let totalDailyCheckins = 0;
+      let totalProjCheckins = 0;
+      users.forEach((u) => {
+        totalDailyCheckins += (u.save.checkinDates || []).length;
+        totalProjCheckins += (u.save.checkedProjects || []).length;
+      });
+      // Also include guest check-ins if not logged in (仅本地模式存在游客存档)
+      if (!rpg.isRemote && !rpg.isLoggedIn()) {
+        totalDailyCheckins += rpg.state.checkinDates.length;
+        totalProjCheckins += rpg.state.checkedProjects.length;
+      }
+
+      const kpiProjects = totals ? Number(totals.posts) || 0 : projects.length;
+      const kpiUsers = totals ? Number(totals.users) || 0 : users.length;
+      const kpiDailyCheckins = totals ? Number(totals.checkins_total) || 0 : totalDailyCheckins;
+      const kpiProjCheckins = totals ? Number(totals.post_checkins_total) || 0 : totalProjCheckins;
+
+      if ($('#kpi-total-projects')) $('#kpi-total-projects')!.textContent = String(kpiProjects);
+      if ($('#kpi-total-users')) $('#kpi-total-users')!.textContent = String(kpiUsers);
+      if ($('#kpi-total-checkins')) $('#kpi-total-checkins')!.textContent = String(kpiDailyCheckins);
+      if ($('#kpi-total-proj-checkins')) $('#kpi-total-proj-checkins')!.textContent = String(kpiProjCheckins);
+
+      // 2. 7-Day Check-in Bar Chart
+      const chartEl = $('#admin-chart-bars');
+      if (chartEl) {
+        let days: { label: string; ymd: string; count: number }[];
+        if (dashboard?.sevenDayCheckins?.length) {
+          // 远程模式：直接使用后端近 7 日签到聚合
+          days = dashboard.sevenDayCheckins.map((d) => ({
+            label: d.label,
+            ymd: d.ymd,
+            count: Number(d.count) || 0,
+          }));
+        } else {
+          days = [];
+          for (let i = 6; i >= 0; i -= 1) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const ymd = formatLocalYMD(d);
+            const label = `${d.getMonth() + 1}/${d.getDate()}`;
+            let count = users.filter((u) => (u.save.checkinDates || []).includes(ymd)).length;
+            if (!rpg.isRemote && !rpg.isLoggedIn() && rpg.state.checkinDates.includes(ymd)) count += 1;
+            days.push({ label, ymd, count });
+          }
+        }
+        const maxCount = Math.max(3, ...days.map((d) => d.count));
+        chartEl.innerHTML = days
+          .map((d) => {
+            const hPct = Math.max(12, Math.round((d.count / maxCount) * 100));
+            return `
+              <div class="chart-col">
+                <span class="chart-val">${d.count}人</span>
+                <div class="chart-bar-track">
+                  <div class="chart-bar-fill ${d.ymd === todayStr ? 'is-today' : ''}" style="height:${hPct}%"></div>
+                </div>
+                <span class="chart-label">${d.ymd === todayStr ? '今日' : d.label}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // 3. Project Check-in Leaderboard on Dashboard
+      const rankEl = $('#admin-project-rank-list');
+      if (rankEl) {
+        rankEl.innerHTML = projects
+          .map((p) => {
+            const count = projectCheckinCount(p.slug);
+            const myDone = rpg.hasCheckedProject(p.slug);
+            const likeBadge =
+              rpg.isRemote && serverLikesCount.has(p.slug)
+                ? `<span class="page-badge page-badge--brick">❤️ ${serverLikesCount.get(p.slug)} 热度</span>`
+                : '';
+            return `
+              <div class="proj-rank-row">
+                <div>
+                  <strong>${p.questId} · ${p.title.split('：')[0]}</strong>
+                  <small>${p.category} · 奖励 +${p.expReward} 经验</small>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="page-badge">${count} 账号已打卡</span>
+                  ${likeBadge}
+                  <span class="boss-tag ${myDone ? 'is-dead' : 'is-alive'}">${
+              myDone ? '✓ 我已打卡' : '⚡ 待打卡'
+            }</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // 4. Projects & Articles Table
+      const projTbody = $('#admin-projects-tbody');
+      if (projTbody) {
+        projTbody.innerHTML = projects
+          .map((p) => {
+            const count = projectCheckinCount(p.slug);
+            const myDone = rpg.hasCheckedProject(p.slug);
+            const isArticle = p.contentType === 'article';
+            return `
+              <tr>
+                <td>
+                  <span class="content-type-pill ${isArticle ? 'is-article' : 'is-project'}">
+                    ${isArticle ? '📝 博客文章' : '📦 开源项目'}
+                  </span>
+                </td>
+                <td><b>${p.questId}</b></td>
+                <td>
+                  <strong>${p.title}</strong>
+                  <small style="display:block;color:var(--ink-mute);">/${p.slug}/ ${
+              p.isCustom ? '<b style="color:var(--green)">[后台发布]</b>' : '[内置内容]'
+            }</small>
+                </td>
+                <td>${p.category}</td>
+                <td><span class="hq-rank rank-${p.rank.toLowerCase()}">${p.rank}</span></td>
+                <td>+${p.expReward} 经验 / +${p.goldReward} 金币</td>
+                <td><b>${count}</b> 个账号</td>
+                <td>
+                  <span class="boss-tag ${myDone ? 'is-dead' : 'is-alive'}">
+                    ${myDone ? '✓ 已永久打卡' : '⚡ 待打卡'}
+                  </span>
+                </td>
+                <td>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-small ${
+                      myDone ? '' : 'btn--gold'
+                    }" data-admin-toggle-proj="${p.slug}">
+                      ${myDone ? '🔄 重置打卡' : '✅ 立即打卡'}
+                    </button>
+                    <button type="button" class="btn btn-small" data-admin-edit-proj="${p.slug}">✏️ 编辑</button>
+                    <button type="button" class="btn btn-small btn--brick" data-admin-del-proj="${p.slug}">🗑️ 删除</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        projTbody.querySelectorAll<HTMLElement>('[data-admin-toggle-proj]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slug = btn.dataset.adminToggleProj!;
+            const myDone = rpg.hasCheckedProject(slug);
+
+            if (rpg.isRemote) {
+              // 远程模式：打卡/重置均由后端裁决，前端只负责触发并刷新
+              if (!rpg.isLoggedIn()) {
+                rpg.toast('请先登录账号后再进行项目打卡操作。', 'warn');
+                return;
+              }
+              if (myDone) {
+                const res = await rpg.adminUpdateUser(rpg.state.username, {
+                  action: 'resetProjectCheckins',
+                });
+                if (!res.ok) {
+                  rpg.toast(`⚠️ ${res.message || '重置失败'}`, 'warn');
+                } else {
+                  rpg.toast('已重置该账号的项目打卡记录（服务端按账号整体重置），现在可以重新打卡了！', 'warn');
+                }
+              } else {
+                await rpg.completeProjectCheckIn(slug);
+              }
+              await refreshAdminData();
+              return;
+            }
+
+            if (myDone) {
+              rpg.state.checkedProjects = rpg.state.checkedProjects.filter((s) => s !== slug);
+              rpg.save();
+              rpg.toast(`已重置你对项目【${slug}】的打卡状态，现在可以重新打卡了！`, 'warn');
+            } else {
+              void rpg.completeProjectCheckIn(slug);
+            }
+            renderAllAdminData();
+          });
+        });
+
+        projTbody.querySelectorAll<HTMLElement>('[data-admin-edit-proj]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slug = btn.dataset.adminEditProj!;
+            const target = rpg.getAllProjects().find((p) => p.slug === slug);
+            if (!target) return;
+            sfx.blip();
+            const form = $('#form-admin-project');
+            if (form) form.hidden = false;
+            const heading = $('#pf-form-heading');
+            if (heading) heading.textContent = `✏️ 编辑${target.contentType === 'article' ? '博客文章' : '开源项目'}：${target.title}`;
+            if ($('#pf-content-type')) ($('#pf-content-type') as HTMLSelectElement).value = target.contentType || 'project';
+            if ($('#pf-quest-id')) ($('#pf-quest-id') as HTMLInputElement).value = target.questId;
+            if ($('#pf-slug')) ($('#pf-slug') as HTMLInputElement).value = target.slug;
+            if ($('#pf-title')) ($('#pf-title') as HTMLInputElement).value = target.title;
+            if ($('#pf-category')) ($('#pf-category') as HTMLInputElement).value = target.category;
+            if ($('#pf-rank')) ($('#pf-rank') as HTMLSelectElement).value = target.rank;
+            if ($('#pf-area')) ($('#pf-area') as HTMLInputElement).value = target.areaCn;
+            if ($('#pf-exp')) ($('#pf-exp') as HTMLInputElement).value = String(target.expReward);
+            if ($('#pf-gold')) ($('#pf-gold') as HTMLInputElement).value = String(target.goldReward);
+            if ($('#pf-item-name')) ($('#pf-item-name') as HTMLInputElement).value = target.dropItemName;
+            if ($('#pf-secret')) ($('#pf-secret') as HTMLSelectElement).value = target.secret ? 'true' : 'false';
+            if ($('#pf-desc')) ($('#pf-desc') as HTMLInputElement).value = target.description;
+            if ($('#pf-body')) ($('#pf-body') as HTMLTextAreaElement).value = target.body || target.description;
+            form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+
+        projTbody.querySelectorAll<HTMLElement>('[data-admin-del-proj]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slug = btn.dataset.adminDelProj!;
+            if (rpg.isRemote) {
+              // 远程模式：直接调用后端删除接口，成功后再刷新缓存
+              const res = await apiClient.admin.deletePost(slug);
+              if (!res || res.code !== 0) {
+                rpg.toast(`⚠️ 删除失败：${res?.message || '无法连接服务器'}`, 'warn');
+                return;
+              }
+              rpg.toast(`🗑️ 已删除内容【${slug}】并同步更新前台列表！`, 'warn');
+              await refreshAdminData();
+              return;
+            }
+            rpg.deleteProjectBySlug(slug);
+            rpg.toast(`🗑️ 已删除内容【${slug}】并同步更新前台列表！`, 'warn');
+            renderAllAdminData();
+          });
+        });
+      }
+
+      // 5. Check-ins Audit Table
+      const ciTbody = $('#admin-checkins-tbody');
+      if (ciTbody) {
+        ciTbody.innerHTML = users
+          .map((u) => {
+            const dates = u.save.checkinDates || [];
+            const projs = u.save.checkedProjects || [];
+            const signedToday = dates.includes(todayStr);
+            return `
+              <tr>
+                <td>
+                  <strong>${u.displayName}</strong>
+                  <small style="display:block;color:var(--ink-mute);">@${u.username}</small>
+                </td>
+                <td>
+                  <span class="boss-tag ${signedToday ? 'is-dead' : 'is-alive'}">
+                    ${signedToday ? '✓ 今日已签' : '待签到'}
+                  </span>
+                </td>
+                <td><b>${dates.length}</b> 天</td>
+                <td>
+                  ${
+                    projs.length
+                      ? projs.map((s) => `<span class="tech-pill" style="margin-right:4px;">✓ ${s}</span>`).join('')
+                      : '<span style="color:var(--ink-mute);">暂无打卡项目</span>'
+                  }
+                </td>
+                <td>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-small btn--gold" data-user-sign="${u.username}">
+                      ${signedToday ? '取消今日签到' : '📅 补签今日'}
+                    </button>
+                    <button type="button" class="btn btn-small" data-user-reset-projs="${u.username}">
+                      🔄 重置其项目打卡
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        ciTbody.querySelectorAll<HTMLElement>('[data-user-sign]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const uname = btn.dataset.userSign!;
+            if (rpg.isRemote) {
+              // 远程模式：后端按账号切换今日签到
+              const res = await rpg.adminUpdateUser(uname, { action: 'toggleTodayCheckin' });
+              if (!res.ok) rpg.toast(`⚠️ ${res.message || '更新签到状态失败'}`, 'warn');
+              else rpg.toast(`已更新用户 @${uname} 的今日签到状态！`, 'exp');
+              await refreshAdminData();
+              return;
+            }
+            const allUsers = rpg.getAllUsers();
+            const target = allUsers.find((u) => u.username === uname);
+            if (!target) return;
+            target.save.checkinDates = target.save.checkinDates || [];
+            if (target.save.checkinDates.includes(todayStr)) {
+              target.save.checkinDates = target.save.checkinDates.filter((d) => d !== todayStr);
+            } else {
+              target.save.checkinDates.push(todayStr);
+            }
+            rpg.saveAllUsers(allUsers);
+            if (rpg.state.username === uname) {
+              rpg.state.checkinDates = [...target.save.checkinDates];
+              rpg.save();
+            }
+            rpg.toast(`已更新用户 @${uname} 的今日签到状态！`, 'exp');
+            renderAllAdminData();
+          });
+        });
+
+        ciTbody.querySelectorAll<HTMLElement>('[data-user-reset-projs]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const uname = btn.dataset.userResetProjs!;
+            if (rpg.isRemote) {
+              // 远程模式：后端清空该账号的全部项目打卡记录
+              const res = await rpg.adminUpdateUser(uname, { action: 'resetProjectCheckins' });
+              if (!res.ok) rpg.toast(`⚠️ ${res.message || '重置项目打卡失败'}`, 'warn');
+              else rpg.toast(`已清空用户 @${uname} 的项目打卡记录，可重新打卡！`, 'warn');
+              await refreshAdminData();
+              return;
+            }
+            const allUsers = rpg.getAllUsers();
+            const target = allUsers.find((u) => u.username === uname);
+            if (!target) return;
+            target.save.checkedProjects = [];
+            rpg.saveAllUsers(allUsers);
+            if (rpg.state.username === uname) {
+              rpg.state.checkedProjects = [];
+              rpg.save();
+            }
+            rpg.toast(`已清空用户 @${uname} 的项目打卡记录，可重新打卡！`, 'warn');
+            renderAllAdminData();
+          });
+        });
+      }
+
+      // 6. Users Table & Comments Moderation Table
+      const usersTbody = $('#admin-users-tbody');
+      if (usersTbody) {
+        usersTbody.innerHTML = users
+          .map((u) => {
+            const feats = u.save.unlockedFeatures || [];
+            const titleStr = u.save.customTitle || '未佩戴头衔';
+            const lastLogin = lastLoginMap.get(u.username);
+            return `
+            <tr>
+              <td><b>@${u.username}</b><small style="display:block;color:var(--ink-mute);">${u.email}</small>${
+                lastLogin
+                  ? `<small style="display:block;color:var(--ink-mute);">最近登录：${formatLastLogin(lastLogin)}</small>`
+                  : ''
+              }</td>
+              <td><strong>${u.displayName}</strong><small style="display:block;color:var(--gold);">${titleStr}</small></td>
+              <td><span class="hq-rank ${u.role === 'admin' ? 'rank-s' : 'rank-a'}">${
+              u.role === 'admin' ? '管理员' : '普通用户'
+            }</span></td>
+              <td>等级 ${u.save.level} · 🪙 ${u.save.gold}</td>
+              <td>
+                <b>${feats.length} / 4</b> 项
+                <small style="display:block;color:var(--ink-mute);">${
+                  feats.length ? feats.join(', ') : '尚未解锁'
+                }</small>
+              </td>
+              <td>
+                <span class="boss-tag ${u.status === 'active' ? 'is-dead' : 'is-alive'}">
+                  ${u.status === 'active' ? '✓ 正常' : '🔒 已封禁'}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-small btn--gold" data-user-gold="${u.username}">+100 金币</button>
+                  <button type="button" class="btn btn-small" data-user-unlock-all="${u.username}">🔓 满权限</button>
+                  ${
+                    u.username === rpg.state.username
+                      ? '<span class="page-badge">🪪 当前登录账号</span>'
+                      : `<button type="button" class="btn btn-small ${u.role === 'admin' ? 'btn--brick' : 'btn--gold'}" data-user-role="${u.username}" data-next-role="${u.role === 'admin' ? 'user' : 'admin'}">${
+                          u.role === 'admin' ? '⬇️ 降为普通用户' : '⬆️ 提升为管理员'
+                        }</button>`
+                  }
+                  ${
+                    u.role !== 'admin'
+                      ? `<button type="button" class="btn btn-small btn--brick" data-user-ban="${u.username}">${
+                          u.status === 'active' ? '封禁' : '解封'
+                        }</button>`
+                      : ''
+                  }
+                </div>
+              </td>
+            </tr>
+          `;
+          })
+          .join('');
+
+        usersTbody.querySelectorAll<HTMLElement>('[data-user-gold]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const uname = btn.dataset.userGold!;
+            if (rpg.isRemote) {
+              const res = await rpg.adminUpdateUser(uname, { action: 'grantGold', amount: 100 });
+              if (!res.ok) rpg.toast(`⚠️ ${res.message || '发放金币失败'}`, 'warn');
+              else rpg.toast(`已向 @${uname} 发放 100 金币！`, 'gold');
+              await refreshAdminData();
+              return;
+            }
+            const allUsers = rpg.getAllUsers();
+            const target = allUsers.find((u) => u.username === uname);
+            if (!target) return;
+            target.save.gold += 100;
+            rpg.saveAllUsers(allUsers);
+            if (rpg.state.username === uname) rpg.gainGold(100, '管理员后台发放');
+            else rpg.toast(`已向 @${uname} 发放 100 金币！`, 'gold');
+            renderAllAdminData();
+          });
+        });
+
+        usersTbody.querySelectorAll<HTMLElement>('[data-user-unlock-all]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const uname = btn.dataset.userUnlockAll!;
+            if (rpg.isRemote) {
+              const res = await rpg.adminUpdateUser(uname, { action: 'unlockAllFeatures' });
+              if (!res.ok) rpg.toast(`⚠️ ${res.message || '解锁全部权限失败'}`, 'warn');
+              else rpg.toast(`🔓 已为 @${uname} 开启全部 4 项网站功能权限！`, 'ach');
+              await refreshAdminData();
+              return;
+            }
+            const allUsers = rpg.getAllUsers();
+            const target = allUsers.find((u) => u.username === uname);
+            if (!target) return;
+            target.save.unlockedFeatures = ['like-feature', 'comment-feature', 'makeup-checkin', 'title-badge'];
+            if (!target.save.customTitle) target.save.customTitle = '💎 开源赞助人';
+            rpg.saveAllUsers(allUsers);
+            if (rpg.state.username === uname) {
+              rpg.state.unlockedFeatures = [...target.save.unlockedFeatures];
+              rpg.state.customTitle = target.save.customTitle;
+              rpg.save();
+            }
+            rpg.toast(`🔓 已为 @${uname} 开启全部 4 项网站功能权限！`, 'ach');
+            renderAllAdminData();
+          });
+        });
+
+        usersTbody.querySelectorAll<HTMLElement>('[data-user-role]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const uname = btn.dataset.userRole!;
+            const nextRole = (btn.dataset.nextRole === 'admin' ? 'admin' : 'user') as 'admin' | 'user';
+            if (rpg.isRemote) {
+              const res = await rpg.adminUpdateUser(uname, { action: 'setRole', role: nextRole });
+              if (!res.ok) rpg.toast(`⚠️ ${res.message || '调整账号角色失败'}`, 'warn');
+              else
+                rpg.toast(
+                  nextRole === 'admin'
+                    ? `🛡️ 已提升 @${uname} 为管理员，可进入后台管理终端。`
+                    : `已降级 @${uname} 为普通用户。`,
+                  'ach'
+                );
+              await refreshAdminData();
+              return;
+            }
+            const allUsers = rpg.getAllUsers();
+            const target = allUsers.find((u) => u.username === uname);
+            if (!target) return;
+            target.role = nextRole;
+            rpg.saveAllUsers(allUsers);
+            rpg.toast(`已更新 @${uname} 的账号角色！`, 'exp');
+            renderAllAdminData();
+          });
+        });
+
+        usersTbody.querySelectorAll<HTMLElement>('[data-user-ban]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const uname = btn.dataset.userBan!;
+            if (rpg.isRemote) {
+              const targetUser = rpg.getAllUsers().find((u) => u.username === uname);
+              if (!targetUser) return;
+              const nextStatus: 'active' | 'banned' = targetUser.status === 'active' ? 'banned' : 'active';
+              const res = await rpg.adminUpdateUser(uname, { action: 'status', status: nextStatus });
+              if (!res.ok) rpg.toast(`⚠️ ${res.message || '更新账号状态失败'}`, 'warn');
+              else rpg.toast(`已更新 @${uname} 的账号状态！`, 'warn');
+              await refreshAdminData();
+              return;
+            }
+            const allUsers = rpg.getAllUsers();
+            const target = allUsers.find((u) => u.username === uname);
+            if (!target) return;
+            target.status = target.status === 'active' ? 'banned' : 'active';
+            rpg.saveAllUsers(allUsers);
+            rpg.toast(`已更新 @${uname} 的账号状态！`, 'warn');
+            renderAllAdminData();
+          });
+        });
+      }
+
+      const commentsTbody = $('#admin-comments-tbody');
+      if (commentsTbody) {
+        // 远程模式返回全站评论（含已删除），本地模式沿用原评论存储
+        const allComments = rpg.getAllCommentsForAdmin();
+        commentsTbody.innerHTML = allComments.length
+          ? allComments
+              .map(
+                (c) => `
+                <tr>
+                  <td><b>${c.projectSlug}</b></td>
+                  <td><strong>${c.displayName}</strong> <small>(@${c.username} · ${c.userTitle})</small></td>
+                  <td><span class="tech-pill">${c.moodTag}</span></td>
+                  <td>${c.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</td>
+                  <td><small>${c.createdAt}</small></td>
+                  <td>
+                    <button type="button" class="btn btn-small btn--brick" data-admin-del-cmt="${c.id}">🗑️ 删除</button>
+                  </td>
+                </tr>
+              `
+              )
+              .join('')
+          : `<tr><td colspan="6" style="text-align:center;">暂无评论记录</td></tr>`;
+
+        commentsTbody.querySelectorAll<HTMLElement>('[data-admin-del-cmt]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.adminDelCmt!;
+            // deleteProjectComment 已改为异步：远程模式内部会调用 DELETE 接口
+            await rpg.deleteProjectComment(id);
+            await refreshAdminData();
+          });
+        });
+      }
+
+      // 7. Items grid
+      const itemsListEl = $('#admin-items-list');
+      if (itemsListEl) {
+        itemsListEl.innerHTML = site.items
+          .map((item) => {
+            const owned = rpg.state.inventory.includes(item.id);
+            return `
+              <div class="inv-card is-owned">
+                <div class="inv-card-top">
+                  <span class="inv-rarity rarity-${item.rarity.toLowerCase()}">${item.rarity}</span>
+                  <span>🪙 ${item.price} 金币</span>
+                </div>
+                <strong class="inv-name">${item.name}</strong>
+                <span class="inv-stats">${item.stats}</span>
+                <p class="inv-desc">${item.desc}</p>
+                <button type="button" class="btn btn-small ${owned ? '' : 'btn--gold'}" data-admin-grant-item="${item.id}">
+                  ${owned ? '✓ 当前账号已拥有' : '🎁 发放给当前账号'}
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        itemsListEl.querySelectorAll<HTMLElement>('[data-admin-grant-item]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.adminGrantItem!;
+            if (rpg.isRemote) {
+              // 远程模式：道具发放在后端记入当前管理员账号的背包
+              const self = rpg.state.username;
+              if (!self) {
+                rpg.toast('请先登录账号后再领取道具。', 'warn');
+                return;
+              }
+              const res = await rpg.adminUpdateUser(self, { action: 'grantItem', grantItem: id });
+              if (!res.ok) rpg.toast(`⚠️ ${res.message || '发放道具失败'}`, 'warn');
+              await refreshAdminData();
+              return;
+            }
+            rpg.addItem(id);
+            renderAllAdminData();
+          });
+        });
+      }
+    }
+
+    $('#btn-grant-all-items')?.addEventListener('click', async () => {
+      if (rpg.isRemote) {
+        const self = rpg.state.username;
+        if (!self) {
+          rpg.toast('请先登录账号后再领取道具。', 'warn');
+          return;
+        }
+        // 逐个道具调用后端（不在每次调用后刷新后台缓存，避免大量重复请求）
+        for (const item of site.items) {
+          const res = await apiClient.admin.updateUser(self, { action: 'grantItem', grantItem: item.id });
+          if (!res || res.code !== 0) {
+            rpg.toast(`⚠️ 道具【${item.name}】发放失败：${res?.message || '无法连接服务器'}`, 'warn');
+            break;
+          }
+        }
+        await rpg.loadAdminData();
+        try {
+          // 拉取最新云端存档，刷新背包（用于“已拥有”标记）
+          await rpg.refreshRemoteState();
+        } catch (err) {
+          console.warn('[admin] 刷新云端存档失败', err);
+        }
+        renderAllAdminData();
+        return;
+      }
+      site.items.forEach((i) => rpg.addItem(i.id));
+      renderAllAdminData();
+    });
+
+    $$('[data-set-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.setTheme as 'light' | 'dark';
+        rpg.state.theme = t;
+        rpg.save();
+        rpg.toast(`已将全站主题设为：${t === 'light' ? '☀️ 浅色主题' : '🌙 深色主题'}`, 'exp');
+      });
+    });
+
+    // Sync Site Config Form Inputs
+    function syncSiteConfigInputs() {
+      const cfg = rpg.getSiteConfig();
+      if ($('#set-site-name')) ($('#set-site-name') as HTMLInputElement).value = cfg.name;
+      if ($('#set-site-author')) ($('#set-site-author') as HTMLInputElement).value = cfg.author;
+      if ($('#set-site-role')) ($('#set-site-role') as HTMLInputElement).value = cfg.role;
+      if ($('#set-site-location')) ($('#set-site-location') as HTMLInputElement).value = cfg.location;
+      if ($('#set-site-github')) ($('#set-site-github') as HTMLInputElement).value = cfg.github;
+      if ($('#set-site-tagline')) ($('#set-site-tagline') as HTMLInputElement).value = cfg.tagline;
+      if ($('#set-site-desc')) ($('#set-site-desc') as HTMLInputElement).value = cfg.description;
+      if ($('#set-site-bio')) ($('#set-site-bio') as HTMLTextAreaElement).value = cfg.bio || '';
+    }
+
+    $('#btn-save-settings')?.addEventListener('click', () => {
+      rpg.saveSiteConfig({
+        name: ($('#set-site-name') as HTMLInputElement)?.value.trim() || site.name,
+        author: ($('#set-site-author') as HTMLInputElement)?.value.trim() || site.author,
+        role: ($('#set-site-role') as HTMLInputElement)?.value.trim() || site.role,
+        location: ($('#set-site-location') as HTMLInputElement)?.value.trim() || site.location,
+        github: ($('#set-site-github') as HTMLInputElement)?.value.trim() || site.github,
+        tagline: ($('#set-site-tagline') as HTMLInputElement)?.value.trim() || site.tagline,
+        description: ($('#set-site-desc') as HTMLInputElement)?.value.trim() || site.description,
+        bio: ($('#set-site-bio') as HTMLTextAreaElement)?.value.trim(),
+      });
+      sfx.confirm();
+      rpg.toast('✓ 站点全局参数已保存，前台世界/仓库/作者页面已实时同步更新！', 'ach');
+      renderAllAdminData();
+    });
+
+    $('#btn-export-json')?.addEventListener('click', async () => {
+      const filename = `utmotc-blog-backup-${formatLocalYMD()}.json`;
+      if (rpg.isRemote) {
+        // 远程模式：直接导出后端数据库快照
+        const res = await apiClient.admin.exportData();
+        if (!res || res.code !== 0) {
+          rpg.toast(`⚠️ 导出失败：${res?.message || '无法连接服务器'}`, 'warn');
+          return;
+        }
+        downloadJsonFile(res.data, filename);
+        rpg.toast('📥 已从服务器导出全站数据 JSON 备份文件！', 'gold');
+        return;
+      }
+      const data = {
+        exportedAt: new Date().toISOString(),
+        siteConfig: rpg.getSiteConfig(),
+        users: rpg.getAllUsers(),
+        allProjectsAndArticles: rpg.getAllProjects(),
+        customProjects: rpg.getCustomProjects(),
+        projectLikes: Object.fromEntries(
+          rpg.getAllProjects().map((p) => [p.slug, rpg.getProjectLikes(p.slug)])
+        ),
+        projectComments: rpg.getProjectComments(),
+        currentState: rpg.state,
+      };
+      downloadJsonFile(data, filename);
+      rpg.toast('📥 已导出全站数据 JSON 备份文件！', 'gold');
+    });
+
+    // “重置所有本地测试数据”：远端云端数据无法由浏览器清空，远程模式仅提示
+    if (rpg.isRemote) {
+      document.addEventListener(
+        'click',
+        (e) => {
+          const target = e.target as HTMLElement | null;
+          if (!target || !target.closest('[data-rpg-reset-btn]')) return;
+          // 阻止 pixel.ts 中注册的重置逻辑（确认框 + 清空本地存档）
+          e.preventDefault();
+          e.stopPropagation();
+          rpg.toast('☁️ 云端数据由服务器统一维护，无法在浏览器中一键重置本地测试数据。如需清空请直接在数据库中操作。', 'warn');
+        },
+        true
+      );
+    }
+
+    /**
+     * 后台初始化：
+     * 1. 远程模式先确认当前账号是管理员，否则提示并跳转 /admin/login/
+     * 2. 远程模式先加载后端 CMS 数据（仪表盘/用户/评论/内容），再首次渲染
+     * 3. 本地模式保持原状：同步站点配置表单后直接渲染
+     */
+    async function bootstrapAdmin(): Promise<void> {
+      if (rpg.isRemote) {
+        try {
+          await rpg.bootstrapRemote();
+        } catch (err) {
+          console.warn('[admin] 远程模式初始化失败', err);
+        }
+        if (rpg.currentUserRole !== 'admin') {
+          const guardText = document.getElementById('admin-guard-text');
+          if (guardText) {
+            guardText.textContent = '当前账号不是管理员，正在跳转管理员登录页…';
+          }
+          sfx.cancel();
+          window.setTimeout(() => {
+            window.location.replace('/admin/login/');
+          }, 700);
+          return;
+        }
+        // 与 /admin/login/ 共用同一会话标记（不覆盖已有登录时间）
+        if (!window.localStorage.getItem(ADMIN_SESSION_KEY)) {
+          window.localStorage.setItem(
+            ADMIN_SESSION_KEY,
+            JSON.stringify({ username: rpg.state.username, loginAt: new Date().toISOString() })
+          );
+        }
+        try {
+          await rpg.loadAdminData();
+        } catch (err) {
+          console.warn('[admin] 加载后端后台数据失败', err);
+          rpg.toast('⚠️ 无法连接服务器，后台数据可能不是最新。', 'warn');
+        }
+      }
+      syncSiteConfigInputs();
+      renderAllAdminData();
+      document.getElementById('admin-guard-mask')?.remove();
+    }
+
+    void bootstrapAdmin();
+  </script>
+</BaseLayout>

@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="用户登录与注册 // 开源谷通行证" description="登录或注册 UTMOTC 开源谷账号，永久同步你的每日签到日历与仓库项目打卡进度。" bodyClass="page-auth">
+  <main class="screen auth-screen">
+    <div class="auth-layout">
+      <!-- Left: Pixel Passport Info & Active Account Card -->
+      <aside class="auth-welcome panel panel--dark">
+        <div>
+          <span class="kicker">OPEN SOURCE VALLEY // PASSPORT</span>
+          <h1 class="auth-hero-title">🎫 开源谷通行证</h1>
+          <p class="auth-hero-desc">
+            登录账号后，你的<b>每日签到日历（每天限1次）</b>与<b>仓库项目打卡记录（每账号每项目永久限1次）</b>将独立保存在该账号下。当作者发布新项目时，你可以继续对新仓库进行打卡！
+          </p>
+
+          <div class="auth-perks">
+            <div class="auth-perk-item">
+              <span>📅</span>
+              <div>
+                <strong>独立每日签到日历</strong>
+                <small>记录每日签到足迹，累积连续签到金币奖励</small>
+              </div>
+            </div>
+            <div class="auth-perk-item">
+              <span>📦</span>
+              <div>
+                <strong>仓库项目永久打卡档案</strong>
+                <small>每个开源项目永久打卡一次，跟随你的个人账号</small>
+              </div>
+            </div>
+            <div class="auth-perk-item">
+              <span>🎒</span>
+              <div>
+                <strong>专属等级与工具背包</strong>
+                <small>保留你在开源谷收集的全部装备、金币与成就徽章</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Currently Active Session Box -->
+        <div class="auth-current-box" id="auth-current-box">
+          <div class="acb-top">
+            <img src="/assets/avatar.svg" alt="当前头像" class="acb-avatar" />
+            <div>
+              <span class="kicker">CURRENT SESSION</span>
+              <strong id="auth-current-name" data-rpg-user>访客开发者</strong>
+              <small>等级 <b data-rpg-lv>01</b> · 金币 <b data-rpg-gold>080</b> · 已打卡项目 <b data-rpg-bosses-done>0/3</b></small>
+            </div>
+          </div>
+          <div class="acb-actions">
+            <button type="button" class="btn btn-small btn--gold" data-open-checkin>📅 查看我的签到面板</button>
+            <button type="button" class="btn btn-small btn--brick" id="btn-auth-logout">🚪 退出当前账号</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Login & Register Forms Panel -->
+      <section class="auth-card panel">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-active" data-auth-tab="login">
+            🔑 账号登录 (LOGIN)
+          </button>
+          <button type="button" class="auth-tab" data-auth-tab="register">
+            ✨ 注册新账号 (REGISTER)
+          </button>
+        </div>
+
+        <!-- Status Message Alert -->
+        <div class="auth-alert" id="auth-alert" hidden></div>
+
+        <!-- LOGIN FORM -->
+        <form class="auth-form" id="form-user-login">
+          <div class="pixel-field">
+            <label for="login-username">👤 用户名或邮箱</label>
+            <input
+              type="text"
+              id="login-username"
+              name="username"
+              placeholder="请输入用户名或注册邮箱"
+              required
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="pixel-field">
+            <label for="login-password">🔒 登录密码</label>
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              placeholder="请输入登录密码"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="pixel-field-row">
+            <label class="pixel-checkbox">
+              <input type="checkbox" checked />
+              <span>在此设备保持通行证登录状态</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn--gold auth-submit-btn">
+            ▶ 立即登录并同步打卡档案
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form class="auth-form" id="form-user-register" hidden>
+          <div class="pixel-field">
+            <label for="reg-username">🆔 用户名 (登录账号)</label>
+            <input
+              type="text"
+              id="reg-username"
+              name="username"
+              placeholder="3~20位字母、数字或下划线 (如 pixel_dev)"
+              required
+            />
+          </div>
+
+          <div class="pixel-field">
+            <label for="reg-display">🏷️ 显示昵称</label>
+            <input
+              type="text"
+              id="reg-display"
+              name="displayName"
+              placeholder="在签到榜和互动中显示的昵称"
+              required
+            />
+          </div>
+
+          <div class="pixel-field">
+            <label for="reg-email">✉️ 电子邮箱 (选填)</label>
+            <input
+              type="email"
+              id="reg-email"
+              name="email"
+              placeholder="name@example.com"
+            />
+          </div>
+
+          <div class="pixel-field">
+            <label for="reg-password">🔒 设置密码 (至少6位)</label>
+            <input
+              type="password"
+              id="reg-password"
+              name="password"
+              placeholder="请设置至少 6 位登录密码"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn--gold auth-submit-btn">
+            ✨ 创建通行证并领取 100 初始金币
+          </button>
+        </form>
+
+        <div class="auth-foot">
+          <a href="/">← 返回世界首页</a>
+          <a href="/about/">🎒 查看作者档案 →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    import { rpg, sfx } from '../scripts/rpg-engine';
+
+    const tabs = document.querySelectorAll<HTMLElement>('[data-auth-tab]');
+    const loginForm = document.getElementById('form-user-login') as HTMLFormElement | null;
+    const regForm = document.getElementById('form-user-register') as HTMLFormElement | null;
+    const alertBox = document.getElementById('auth-alert');
+
+    function showAlert(msg: string, isOk: boolean) {
+      if (!alertBox) return;
+      alertBox.hidden = false;
+      alertBox.textContent = msg;
+      alertBox.className = `auth-alert ${isOk ? 'is-ok' : 'is-err'}`;
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        sfx.blip();
+        const mode = tab.dataset.authTab;
+        tabs.forEach((t) => t.classList.remove('is-active'));
+        tab.classList.add('is-active');
+        if (alertBox) alertBox.hidden = true;
+        if (loginForm) loginForm.hidden = mode !== 'login';
+        if (regForm) regForm.hidden = mode !== 'register';
+      });
+    });
+
+    const redirectParam = new URLSearchParams(window.location.search).get('redirect') || '/';
+    const redirectTarget = redirectParam.startsWith('/') ? redirectParam : '/';
+
+    // 已登录且 Token 未过期的账号访问登录页时，不再展示登录表单，直接返回目标页面
+    void (async () => {
+      if (rpg.isRemote) {
+        await rpg.bootstrapRemote();
+      }
+      if (rpg.isLoggedIn()) {
+        showAlert('你已登录账号，正在返回…', true);
+        window.location.replace(redirectTarget);
+      }
+    })();
+
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const u = (document.getElementById('login-username') as HTMLInputElement).value;
+      const p = (document.getElementById('login-password') as HTMLInputElement).value;
+      const res = await rpg.login(u, p);
+      showAlert(res.msg, res.ok);
+      if (res.ok) {
+        setTimeout(() => {
+          window.location.href = redirectTarget;
+        }, 650);
+      } else {
+        sfx.cancel();
+      }
+    });
+
+    regForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const u = (document.getElementById('reg-username') as HTMLInputElement).value;
+      const d = (document.getElementById('reg-display') as HTMLInputElement).value;
+      const em = (document.getElementById('reg-email') as HTMLInputElement).value;
+      const p = (document.getElementById('reg-password') as HTMLInputElement).value;
+      const res = await rpg.register(u, d, em, p);
+      showAlert(res.msg, res.ok);
+      if (res.ok) {
+        setTimeout(() => {
+          window.location.href = redirectTarget;
+        }, 700);
+      } else {
+        sfx.cancel();
+      }
+    });
+
+    document.getElementById('btn-auth-logout')?.addEventListener('click', () => {
+      rpg.logout();
+      showAlert('已退出登录，当前为访客模式。', true);
+    });
+  </script>
+</BaseLayout>

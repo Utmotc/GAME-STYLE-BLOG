@@ -1,0 +1,26 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="pixel-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span class="footer-brand">★ <span data-site-name>{site.name}</span> · 开源纪事</span>
+      <span class="footer-sep">·</span>
+      <span>16-BIT 个人开源博客 BY <span data-site-author>{site.author}</span></span>
+    </div>
+    <div class="footer-right">
+      <button type="button" class="footer-link-btn" data-open-checkin>📅 签到日历</button>
+      <span class="footer-sep">·</span>
+      <a href="/login/" class="footer-link" data-footer-login>用户登录</a>
+      <a href="/profile/" class="footer-link" data-footer-profile hidden>个人资料</a>
+      <span class="footer-sep">·</span>
+      <a href="/admin/login/" class="footer-link">后台登录</a>
+      <span class="footer-sep">·</span>
+      <a href="/rss.xml" class="footer-link">RSS</a>
+      <span class="footer-sep">·</span>
+      <span class="footer-save">© {year} <span data-site-author>{site.author}</span></span>
+    </div>
+  </div>
+</footer>

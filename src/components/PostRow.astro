@@ -1,0 +1,32 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, postHref } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  index?: number;
+}
+
+const { post, index = 1 } = Astro.props;
+const date = formatDate(post.data.date);
+const no = String(index).padStart(2, '0');
+---
+
+<a
+  class="post-row"
+  href={postHref(post)}
+  data-post-row
+  data-title={post.data.title}
+  data-cat={post.data.category}
+  data-date={date}
+  data-desc={post.data.description}
+  data-cursor-label="读"
+>
+  <span class="post-row__no">{no}</span>
+  <span class="post-row__main">
+    <span class="post-row__cat">{post.data.category}</span>
+    <span class="post-row__title">{post.data.title}</span>
+  </span>
+  <span class="post-row__date">{date}</span>
+  <span class="post-row__arrow" aria-hidden="true">↗</span>
+</a>

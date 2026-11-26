@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+---
+
+<BaseLayout title="后台管理登录 // 开源工坊终端" description="UTMOTC 个人开源博客后台管理控制台登录页面。" bodyClass="page-admin-login">
+  <main class="screen auth-screen">
+    <div class="admin-login-wrap">
+      <section class="admin-login-card panel panel--dark">
+        <div class="admin-login-head">
+          <span class="kicker">ADMINISTRATION TERMINAL // AUTHENTICATION</span>
+          <h1>🛡️ 后台管理终端登录</h1>
+          <p>仅限站点作者（{site.author}）及授权管理员访问。登录后可发布新仓库项目、管理用户签到打卡及配置站点。</p>
+        </div>
+
+        <div class="auth-alert" id="admin-login-alert" hidden></div>
+
+        <form class="auth-form" id="form-admin-login">
+          <div class="pixel-field">
+            <label for="admin-user">👑 管理员账号</label>
+            <input
+              type="text"
+              id="admin-user"
+              placeholder="请输入管理员账号"
+              required
+            />
+          </div>
+
+          <div class="pixel-field">
+            <label for="admin-pass">🔑 管理员密码</label>
+            <input
+              type="password"
+              id="admin-pass"
+              placeholder="请输入管理员密码"
+              required
+            />
+          </div>
+
+          <div class="pixel-field">
+            <label for="admin-token">📟 安全校验码 (Security Pin)</label>
+            <input
+              type="text"
+              id="admin-token"
+              placeholder="默认校验码: PIXEL-2026"
+              value="PIXEL-2026"
+              required
+            />
+          </div>
+
+          <div class="admin-login-actions">
+            <button type="submit" class="btn btn--gold auth-submit-btn">
+              🚀 验证身份并进入后台管理系统
+            </button>
+          </div>
+        </form>
+
+        <div class="auth-foot">
+          <a href="/">← 返回前台世界首页</a>
+          <a href="/login/">👤 前往普通用户登录 / 注册 →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    import { rpg, sfx } from '../../scripts/rpg-engine';
+
+    const form = document.getElementById('form-admin-login') as HTMLFormElement | null;
+    const alertEl = document.getElementById('admin-login-alert');
+
+    function showMsg(text: string, ok: boolean) {
+      if (!alertEl) return;
+      alertEl.hidden = false;
+      alertEl.textContent = text;
+      alertEl.className = `auth-alert ${ok ? 'is-ok' : 'is-err'}`;
+    }
+
+    // 已经是管理员会话时直接进入后台
+    void (async () => {
+      if (rpg.isRemote) await rpg.bootstrapRemote();
+      if (rpg.isLoggedIn() && rpg.currentUserRole === 'admin') {
+        showMsg('✓ 当前已是管理员会话，正在进入后台管理控制台...', true);
+        window.location.replace('/admin/');
+      }
+    })();
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const u = (document.getElementById('admin-user') as HTMLInputElement).value.trim().toLowerCase();
+      const p = (document.getElementById('admin-pass') as HTMLInputElement).value;
+      const token = (document.getElementById('admin-token') as HTMLInputElement).value.trim();
+
+      if (token !== 'PIXEL-2026') {
+        sfx.cancel();
+        showMsg('❌ 安全校验码错误！（默认校验码：PIXEL-2026）', false);
+        return;
+      }
+      if (!u || !p) {
+        sfx.cancel();
+        showMsg('❌ 请输入管理员账号与密码！', false);
+        return;
+      }
+
+      const res = await rpg.loginAdmin(u, p);
+      if (!res.ok) {
+        sfx.cancel();
+        showMsg(`❌ ${res.msg}`, false);
+        return;
+      }
+
+      window.localStorage.setItem(
+        'utmotc_admin_session_v1',
+        JSON.stringify({
+          username: rpg.state.username,
+          loginAt: new Date().toISOString(),
+        })
+      );
+      sfx.levelUp();
+      showMsg('✓ 管理员身份验证通过！正在进入后台管理控制台...', true);
+      setTimeout(() => {
+        window.location.href = '/admin/';
+      }, 450);
+    });
+  </script>
+</BaseLayout>

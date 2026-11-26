@@ -1,0 +1,14 @@
+---
+interface Props {
+  text?: string;
+}
+const { text = '正在加载...' } = Astro.props;
+---
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-box">
+    <span class="boot- cartridge">UTMOTC // 开源卡带</span>
+    <div class="boot-bar"><i></i></div>
+    <p class="boot-text">{text}</p>
+  </div>
+</div>

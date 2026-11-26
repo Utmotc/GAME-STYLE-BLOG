@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getPosts, readingTime, postHref } from '../lib/posts';
+import { site } from '../data/site';
+
+const posts = await getPosts();
+const featuredQuests = posts.filter((p) => !p.data.secret);
+const secretQuest = posts.find((p) => p.data.secret);
+const latest = featuredQuests[0]!;
+---
+
+<BaseLayout bodyClass="page-home">
+  <main class="screen">
+    <!-- Top Hero: Author Profile Card + Playable 2D Pixel World -->
+    <section class="overworld-hero">
+      <!-- Left Author & Quick Blog Menu Card (D-Pad & AB buttons removed for cleaner blog look) -->
+      <aside class="hero-cartridge panel panel--dark">
+        <div class="cartridge-top">
+          <span class="cart-tag">★ 16-BIT 个人开源博客 ★</span>
+          <span class="cart-ver">UTMOTC.DEV</span>
+        </div>
+
+        <div class="author-brand-block">
+          <h1 class="game-logo" data-site-name>{site.name}</h1>
+          <p class="game-en">开源仓库 // 个人技术博客</p>
+          <p class="home-tagline" data-site-tagline>{site.tagline}</p>
+        </div>
+
+        <!-- Author & Account Quick Stats -->
+        <div class="hero-quick-stats">
+          <div><span>作者</span><b data-site-author>{site.author}</b></div>
+          <div><span>等级</span><b data-rpg-lv>01</b></div>
+          <div><span>金币</span><b data-rpg-gold>080</b></div>
+          <div><span>项目打卡</span><b data-rpg-bosses-done>0/{posts.length}</b></div>
+        </div>
+
+        <nav class="home-menu" aria-label="博客主菜单">
+          <a class="menu-item is-selected" href="/posts/">
+            <span class="arrow">▶</span>
+            <span class="menu-label">浏览开源仓库</span>
+            <small data-total-repos-label>{posts.length} 个仓库</small>
+          </a>
+          <a class="menu-item" href={postHref(latest)}>
+            <span class="arrow">▶</span>
+            <span class="menu-label">最新：{latest.data.title.split('：')[0]}</span>
+            <small>阅读</small>
+          </a>
+          <a class="menu-item" href="/about/">
+            <span class="arrow">▶</span>
+            <span class="menu-label">作者档案 & 工具工坊</span>
+            <small>关于作者</small>
+          </a>
+          <button class="menu-item menu-item--btn" type="button" data-open-checkin>
+            <span class="arrow">📅</span>
+            <span class="menu-label">每日签到 & 项目打卡面板</span>
+            <small data-daily-checkin-status>每日签到</small>
+          </button>
+        </nav>
+
+        <!-- Blog Check-in & Account Status Box (Replaces Handheld Gamepad) -->
+        <div class="hero-checkin-card">
+          <div class="hcc-top">
+            <span>👤 当前账号：<b data-rpg-user>未登录 (点击登录)</b></span>
+            <span>🏷️ 头衔：<span class="user-title-pill is-guest" data-rpg-title-badge>🔒 访客浏览模式</span></span>
+            <span>🔥 连续签到：<b data-rpg-streak>0</b> 天 · 🔓 已解锁功能：<b data-rpg-features-count>0/4</b></span>
+          </div>
+          <div class="hcc-actions">
+            <button type="button" class="btn btn-small btn--gold" data-open-checkin>
+              📅 签到与权限
+            </button>
+            <a href="/login/" class="btn btn-small" data-world-login>
+              🔑 登录 / 注册
+            </a>
+            <button type="button" class="btn btn-small btn--brick" data-world-logout hidden>
+              🚪 退出登录
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Interactive 2D Pixel Overworld Stage -->
+      <div class="world-stage panel">
+        <div class="world-topbar">
+          <div class="world-title-pill">
+            <span class="pulse-dot"></span>
+            <strong>世界 01 · UTMOTC 开源谷</strong>
+          </div>
+          <div class="world-landmarks">
+            <button type="button" class="landmark-pill" data-map-goto="guild">🏰 仓库大厅</button>
+            <button type="button" class="landmark-pill" data-map-goto="tower">🔮 作者高塔</button>
+            <button type="button" class="landmark-pill" data-map-goto="cat-bit">🐈 提交猫</button>
+            <button type="button" class="landmark-pill" data-map-goto="chest-3">🗝️ 秘银宝箱</button>
+            <button
+              type="button"
+              class="landmark-pill landmark-pill--danger"
+              data-map-goto="wild-slime"
+              data-daily-checkin-status
+            >
+              📅 每日签到
+            </button>
+          </div>
+        </div>
+
+        <div class="world-canvas-wrap">
+          <canvas id="world-canvas" width="1440" height="810" aria-label="可交互的 UTMOTC 开源谷 2D 像素世界：使用 WASD 或点击地图任意位置探索"></canvas>
+        </div>
+
+        <div class="world-bottombar">
+          <p id="world-location-hint">
+            🧭 UTMOTC 开源谷 · 点击地图建筑、人物或地面自动寻路（支持 <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 冲刺 · <kbd>E</kbd> 互动）
+          </p>
+          <div class="world-mini-actions">
+            <button type="button" class="landmark-pill is-active" id="btn-world-dash" title="切换冲刺移动速度">⚡ 冲刺: 开</button>
+            <button type="button" class="landmark-pill" id="btn-world-interact" title="与最近的目标互动">👋 互动 [E]</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Branching NPC Dialogue Console -->
+    <section class="dialogue-console panel" id="overworld-dialog">
+      <div class="dialogue-main">
+        <div class="dialogue-portrait-frame">
+          <img id="dialog-portrait" class="portrait" src="/assets/npc-lia.svg" alt="NPC 头像" />
+          <span class="portrait-badge">向导精灵</span>
+        </div>
+        <div class="dialogue-body">
+          <div class="dialogue-head">
+            <h2 id="dialog-speaker">NPC · 仓库精灵</h2>
+            <span class="dialogue-tip">点击右侧选项了解项目、每日签到或自动寻路</span>
+          </div>
+          <p class="dialogue-text" id="dialog-text">
+            「欢迎来到 UTMOTC 的个人开源博客！你可以点击地图任意位置散步，每天找史莱姆签到一次，或者去仓库给每个开源项目打卡！」
+          </p>
+        </div>
+      </div>
+      <div class="dialogue-choices" id="dialog-choices" aria-label="对话分支选项"></div>
+    </section>
+
+    <!-- Below the Fold: Open-Source Repositories & Author Sidebar -->
+    <section class="home-chronicles">
+      <div class="chronicles-board panel">
+        <div class="section-head">
+          <div>
+            <span class="kicker">REPOSITORIES & BLOG ARTICLES</span>
+            <h2>📜 开源仓库与博客精选</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-small btn--gold" href="/posts/">查看全部项目与文章 →</a>
+          </div>
+        </div>
+
+        <div class="home-quest-grid" id="home-quest-grid">
+          {featuredQuests.map((post) => {
+            const isArticle = post.data.contentType === 'article';
+            return (
+            <article class="home-quest-card" data-project-card={post.id}>
+              <div class="hq-top">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class={`content-type-pill ${isArticle ? 'is-article' : 'is-project'}`}>
+                    {isArticle ? '📝 博客文章' : '📦 开源项目'}
+                  </span>
+                  <span class="hq-id">{post.data.questId} · {post.data.category}</span>
+                </div>
+                <span class={`hq-rank rank-${post.data.rank.toLowerCase()}`}>评级 {post.data.rank}</span>
+              </div>
+              <h3 class="hq-title">
+                <a href={postHref(post)}>{post.data.title}</a>
+              </h3>
+              <p class="hq-desc">{post.data.description}</p>
+              <div class="hq-meta">
+                <span><Icon name="map" />{post.data.areaCn}</span>
+                <span><Icon name="save" />{readingTime(post.body)} 分钟</span>
+                <span class="hq-reward">🎁 +{post.data.expReward} 经验 · {post.data.dropItemName}</span>
+              </div>
+              <div class="hq-actions">
+                <a class="btn btn-small btn--gold" href={postHref(post)}>
+                  <Icon name="play" />阅读章节
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-small btn--brick"
+                  data-fight-boss={post.data.bossId}
+                  data-project-slug={post.id}
+                  data-project-checkin-btn={post.id}
+                  title="每个账号每个仓库项目永久限打卡 1 次"
+                >
+                  ✅ 项目打卡
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-small btn--like"
+                  data-project-like-btn={post.id}
+                  title="为该开源仓库点赞助威（需解锁点赞权限）"
+                >
+                  👍 点赞
+                </button>
+              </div>
+            </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Right Column: Secret Repo Card + Author & Familiar Card -->
+      <aside class="home-sidebar">
+        {secretQuest && (
+          <div class="secret-teaser panel panel--dark">
+            <div class="secret-badge-row">
+              <span class="secret-pill">🗝️ 隐藏仓库项目</span>
+              <span class="latin">{secretQuest.data.questId}</span>
+            </div>
+            <h3>{secretQuest.data.title}</h3>
+            <p>{secretQuest.data.description}</p>
+            <div class="secret-unlock-hint">
+              💡 <b>解锁方式：</b>在上方地图北侧打开【高塔秘银宝箱】获得钥匙，或在仓库大厅解锁查看。
+            </div>
+            <div class="secret-actions">
+              <a class="btn btn-small btn--gold" href="/posts/">前往仓库解锁</a>
+              <button
+                type="button"
+                class="btn btn-small btn--brick"
+                data-fight-boss={secretQuest.data.bossId}
+                data-project-slug={secretQuest.id}
+                data-project-checkin-btn={secretQuest.id}
+              >
+                ✅ 项目打卡
+              </button>
+              <button
+                type="button"
+                class="btn btn-small btn--like"
+                data-project-like-btn={secretQuest.id}
+              >
+                👍 点赞
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div class="familiar-card panel">
+          <div class="familiar-head">
+            <img src="/assets/avatar.svg" alt={site.author} class="familiar-avatar" />
+            <div>
+              <span class="kicker">关于作者 · AUTHOR</span>
+              <h3 data-site-author>{site.author}</h3>
+              <small data-site-role>{site.role}</small>
+            </div>
+          </div>
+          <p data-site-desc>{site.description}</p>
+          <div class="familiar-now" data-site-now-list="3">
+            {site.now.slice(0, 3).map((item) => (
+              <div class="f-now-row">
+                <span>{item.key}</span>
+                <b>{item.value}</b>
+              </div>
+            ))}
+          </div>
+          <a class="btn btn-small" href="/about/">🧙‍♂️ 查看完整作者档案 & 工具工坊</a>
+        </div>
+      </aside>
+    </section>
+  </main>
+</BaseLayout>

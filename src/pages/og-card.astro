@@ -1,0 +1,124 @@
+---
+import { site } from '../data/site';
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{site.name} · 社交预览卡</title>
+  <style>
+    @font-face { font-family: 'Zpix'; src: url('/fonts/zpix.ttf') format('truetype'); font-display: block; }
+    * { box-sizing: border-box; }
+    html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
+    body {
+      background: linear-gradient(180deg, #1d2952 0%, #273b6e 60%, #1f3347 100%);
+      color: #14182e;
+      font-family: 'Zpix', 'Microsoft YaHei', monospace;
+    }
+    .og {
+      width: 1200px;
+      height: 630px;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .og-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: #12172e;
+      color: #fbf1d8;
+      border: 4px solid #14182e;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.6);
+      font-size: 16px;
+    }
+    .og-main {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      height: 430px;
+    }
+    .og-card {
+      background: #fbf1d8;
+      border: 4px solid #14182e;
+      box-shadow: 8px 8px 0 rgba(0,0,0,0.7);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .og-card--dark {
+      background: #171d38;
+      color: #fbf1d8;
+    }
+    .og-title {
+      font-size: 72px;
+      margin: 0;
+      color: #ffd447;
+      text-shadow: 4px 4px 0 #e85d4a, 7px 7px 0 #0a0d1c;
+    }
+    .og-sub {
+      font-size: 20px;
+      color: #8fd9ff;
+      margin: 8px 0 16px;
+    }
+    .og-desc {
+      font-size: 20px;
+      line-height: 1.65;
+      color: #d6ddf7;
+      margin: 0;
+    }
+    .og-pills {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .og-pill {
+      padding: 8px 16px;
+      background: #ffd447;
+      color: #14182e;
+      border: 3px solid #14182e;
+      font-weight: bold;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="og">
+    <div class="og-hud">
+      <span>UTMOTC · 开源开发者</span>
+      <span>生命 100/100 · 法力 60/60 · 🪙 003 金币</span>
+    </div>
+    <div class="og-main">
+      <div class="og-card og-card--dark">
+        <div>
+          <span style="color:#ffd447;font-size:14px;">★ 16-BIT 开源博客 ★</span>
+          <h1 class="og-title">{site.name}</h1>
+          <p class="og-sub">开源 // 16-BIT 纪事</p>
+          <p class="og-desc">{site.tagline}</p>
+        </div>
+        <div class="og-pills">
+          <span class="og-pill">🗺️ 2D像素世界自由探索</span>
+          <span class="og-pill">⚔️ 回合制除虫战斗</span>
+          <span class="og-pill">🎵 8-Bit 芯片音效</span>
+        </div>
+      </div>
+      <div class="og-card">
+        <div>
+          <span style="color:#e85d4a;font-size:14px;font-weight:bold;">最新仓库</span>
+          <h2 style="font-size:28px;margin:12px 0;">ANR-Studio：给 ANR 做一个看得见的状态表</h2>
+          <p style="font-size:16px;line-height:1.6;color:#52597a;">
+            ANR-Studio 是 UTMOTC 用 Tauri 2 + React + TypeScript 做的桌面工具，把 ANR 的安装、版本切换和画面调校收进一个界面。
+          </p>
+        </div>
+        <div style="padding:12px;background:#ffd447;border:3px solid #14182e;font-weight:bold;">
+          🎁 战利品：Tauri 工作台 · README 书签 · GitHub 密钥
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

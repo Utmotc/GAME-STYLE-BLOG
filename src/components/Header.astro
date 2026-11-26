@@ -1,0 +1,77 @@
+---
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-header" data-header>
+  <div class="container header__inner">
+    <a class="brand" href="/" aria-label={`${site.name} 首页`}>
+      <span class="brand__seal" aria-hidden="true">砚</span>
+      <span class="brand__name">{site.name}</span>
+      <span class="brand__en">{site.en}</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      {site.nav.map((item) => (
+        <a
+          class:list={['nav__link', { 'is-active': isActive(item.href) }]}
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header__actions">
+      <button
+        class="theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-label="切换到夜读模式"
+        aria-pressed="false"
+      >
+        <span class="theme-toggle__dot" aria-hidden="true"></span>
+        <span data-theme-label>夜读</span>
+      </button>
+      <a class="icon-link" href="/rss.xml" aria-label="RSS 订阅">RSS</a>
+      <button
+        class="menu-toggle"
+        type="button"
+        data-menu-toggle
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="打开菜单"
+      >
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-menu inert>
+    <nav class="mobile-menu__nav" aria-label="移动端导航">
+      <a class="mobile-menu__link" href="/posts/" data-menu-link>
+        <span>01</span>文章
+      </a>
+      <a class="mobile-menu__link" href="/about/" data-menu-link>
+        <span>02</span>关于
+      </a>
+      <a class="mobile-menu__link" href="/rss.xml" data-menu-link>
+        <span>03</span>订阅
+      </a>
+      <a class="mobile-menu__link" href={`mailto:${site.email}`} data-menu-link>
+        <span>04</span>写信
+      </a>
+    </nav>
+
+    <div class="mobile-menu__foot">
+      <p>{site.tagline}</p>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换日读 / 夜读">
+        <span class="theme-toggle__dot" aria-hidden="true"></span>
+        <span data-theme-label>夜读</span>
+      </button>
+    </div>
+  </div>
+</header>

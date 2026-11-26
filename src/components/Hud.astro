@@ -1,0 +1,145 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+const isWorld = path === '/';
+const isPosts = path.startsWith('/posts');
+const isAuthor = path.startsWith('/about');
+const isLogin = path.startsWith('/login');
+---
+
+<header class="hud">
+  <!-- Left: Personal Account Info (Avatar + Centered Name above Title + Standalone Level Pill + Gold Pill with Slide-down History) -->
+  <div class="hud-left">
+    <div class="hud-hero-wrap">
+      <a
+        href="/login/"
+        class:list={['hud-hero-link', { 'is-active': isLogin }]}
+        id="hud-btn-profile"
+        aria-expanded="false"
+        aria-haspopup="dialog"
+        title="查看个人资料与账号操作"
+      >
+        <div class="hud-avatar-wrap" data-avatar-frame>
+          <img class="hud-avatar" src="/assets/avatar.svg" alt={`${site.author}的像素头像`} />
+          <span class="hud-avatar-crown" aria-hidden="true">👑</span>
+        </div>
+        <div class="hud-identity">
+          <span class="hud-name" data-rpg-user>未登录 (点击登录)</span>
+          <span class="user-title-pill is-guest" data-rpg-title-badge>🔒 访客浏览模式</span>
+        </div>
+      </a>
+
+      <!-- Slide-down Personal Profile Panel (only for logged-in accounts) -->
+      <div class="hud-profile-popover panel" id="hud-profile-popover" hidden>
+        <div class="hpp-head">
+          <div class="hud-avatar-wrap hpp-avatar" data-avatar-frame>
+            <img class="hud-avatar" src="/assets/avatar.svg" alt="当前账号头像" />
+            <span class="hud-avatar-crown" aria-hidden="true">👑</span>
+          </div>
+          <div class="hpp-id">
+            <strong data-rpg-user>未登录</strong>
+            <span class="user-title-pill is-guest" data-rpg-title-badge>🔒 访客浏览模式</span>
+            <small>通行证：@<b data-rpg-username>guest</b></small>
+          </div>
+        </div>
+
+        <div class="hpp-stats">
+          <div><span>⭐ 等级</span><b data-rpg-lv>--</b></div>
+          <div><span>🪙 金币</span><b data-rpg-gold>---</b></div>
+          <div><span>🔥 连续签到</span><b><span data-rpg-streak>0</span> 天</b></div>
+          <div><span>📦 已打卡</span><b data-rpg-bosses-done>0/0</b></div>
+        </div>
+
+        <div class="hpp-actions">
+          <a href="/profile/" class="btn btn-small btn--gold">👤 个人资料</a>
+          <button type="button" class="btn btn-small btn--brick" id="hpp-logout">🚪 退出登录</button>
+        </div>
+
+        <p class="hpp-foot">在个人资料页可以查看账号信息并修改登录密码。</p>
+      </div>
+    </div>
+
+    <!-- Standalone Level Pill (Similar to Gold Pill) -->
+    <div class="hud-lv-pill" title="当前账号等级">
+      <span class="lv-icon">⭐</span>
+      <small>等级</small>
+      <b data-rpg-lv>--</b>
+    </div>
+
+    <!-- Gold Pill + Slide-down Recent Gold History Mini Panel -->
+    <div class="hud-coin-wrap">
+      <button
+        type="button"
+        class="hud-coin hud-tool-btn--dropdown"
+        id="hud-btn-gold-log"
+        aria-expanded="false"
+        title="点击查看最近获取与消耗金币记录"
+      >
+        <Icon name="coin" />
+        <b data-rpg-gold>---</b>
+        <small>金币</small>
+        <i class="hud-caret">▾</i>
+      </button>
+
+      <div class="gold-log-popover panel" id="gold-log-popover" hidden>
+        <div class="glp-head">
+          <span>🪙 最近金币记录</span>
+          <button type="button" class="glp-close" id="btn-close-gold-log" aria-label="收起记录">▲ 收起</button>
+        </div>
+        <div class="glp-list" id="gold-log-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center: World / Repositories / Author Page Switcher -->
+  <div class="hud-center">
+    <nav class="hud-nav" aria-label="主导航">
+      <a href="/" class:list={{ 'is-current': isWorld }}>
+        <Icon name="map" /><span>世界</span>
+      </a>
+      <a href="/posts/" class:list={{ 'is-current': isPosts }}>
+        <Icon name="scroll" /><span>仓库</span>
+      </a>
+      <a href="/about/" class:list={{ 'is-current': isAuthor }}>
+        <Icon name="sword" /><span>作者</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Right: 4 Uniform Action Buttons (Check-in Board, Shop Board, Theme, Menu) -->
+  <div class="hud-right">
+    <div class="hud-tools">
+      <button
+        class="hud-tool-btn hud-tool-btn--dropdown hud-tool-btn--battle"
+        type="button"
+        id="hud-btn-checkin"
+        data-open-checkin
+        aria-expanded="false"
+        title="展开/收起每日签到与仓库打卡公告板"
+      >
+        <span data-daily-checkin-status>📅 每日签到</span>
+        <i class="hud-caret">▾</i>
+      </button>
+
+      <button
+        class="hud-tool-btn hud-tool-btn--dropdown hud-tool-btn--shop"
+        type="button"
+        id="hud-btn-shop"
+        data-open-shop
+        aria-expanded="false"
+        title="展开/收起金币功能与主题商铺公告板"
+      >
+        <span>🪙 商铺</span>
+        <i class="hud-caret">▾</i>
+      </button>
+
+      <button class="hud-tool-btn" type="button" data-rpg-time-btn title="切换浅色 / 深色主题">
+        ☀️ 浅色
+      </button>
+
+      <button class="hud-tool-btn menu-btn js-pause" type="button">☰ 菜单</button>
+    </div>
+  </div>
+</header>

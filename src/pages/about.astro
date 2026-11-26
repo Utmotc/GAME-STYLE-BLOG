@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="作者档案 & 技术栈" description="作者 UTMOTC 的个人技术档案：GitHub 开源仓库、技术栈星盘与开源成就。" bodyClass="page-player">
+  <main class="screen">
+    <div class="page-head">
+      <div>
+        <span class="kicker">AUTHOR PROFILE & TECH STACK</span>
+        <h1 class="page-title">🧙‍♂️ 作者档案与技术栈星盘</h1>
+        <p class="page-sub">
+          作者：<span data-site-author>{site.author}</span> · <span data-site-role>{site.role}</span> · <span data-site-tagline>{site.tagline}</span>
+        </p>
+      </div>
+      <div class="page-badges">
+        <a class="btn btn-small btn--gold" href={site.github} data-site-github target="_blank" rel="noreferrer">
+          <Icon name="mail" />GitHub 主页
+        </a>
+        <a class="btn btn-small" href="/posts/">
+          <Icon name="scroll" />查看开源仓库
+        </a>
+      </div>
+    </div>
+
+    <!-- Top Row: Author Identity Card + Bio & Skill Tree -->
+    <div class="status-layout">
+      <!-- Left: Author Profile & Recent Focus Card -->
+      <section class="character-panel panel">
+        <div class="char-top">
+          <div class="char-portrait-wrap" data-avatar-frame>
+            <img class="char-portrait" src="/assets/avatar.svg" alt={`${site.author}的像素头像`} />
+            <span class="hud-avatar-crown" aria-hidden="true">👑</span>
+            <span class="char-online">★ 作者在线</span>
+          </div>
+
+          <div class="char-info">
+            <div class="char-title-row">
+              <h2 data-site-author>{site.author}</h2>
+              <span class="user-title-pill is-unlocked">独立开源作者</span>
+            </div>
+            <p class="char-class">AUTHOR · <span data-site-role>{site.role}</span></p>
+            <p class="char-loc">📍 <span data-site-location>{site.location}</span> · GitHub: @<span data-site-author>{site.author}</span></p>
+            <p style="margin: 8px 0 0; font-size: 13px; line-height: 1.6;" data-site-desc>
+              {site.description}
+            </p>
+          </div>
+        </div>
+
+        <!-- Author Current Focus (site.now) -->
+        <div class="equip-section">
+          <div class="equip-head">
+            <h3>🛠️ 近期开发与维护动态</h3>
+            <small>GitHub 活跃仓库与开发计划</small>
+          </div>
+          <div class="familiar-now" data-site-now-list="4">
+            {site.now.map((item) => (
+              <div class="f-now-row">
+                <span>{item.key}</span>
+                <b>{item.value}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Account Exploration & Check-in Footprint -->
+        <div class="combat-attributes">
+          <div class="attr-box">
+            <span>📅 累计签到</span>
+            <strong data-rpg-checkin-total>0</strong>
+            <small>连续签到 <b data-rpg-streak>0</b> 天</small>
+          </div>
+          <div class="attr-box">
+            <span>📦 仓库打卡</span>
+            <strong data-rpg-bosses-done>0/3</strong>
+            <small>每项目永久限 1 次</small>
+          </div>
+          <div class="attr-box">
+            <span>🗺️ 地图宝箱</span>
+            <strong data-rpg-chests-done>0/3</strong>
+            <small>世界地图探索收集</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Author Lore & Skill Tree -->
+      <section class="profile-panel panel">
+        <div class="lore-block">
+          <h3><Icon name="scroll" />作者手记 / ABOUT AUTHOR</h3>
+          <p data-site-bio>
+            我是 <b>UTMOTC</b>，一个喜欢把想法做成工具的人。白天写 TypeScript / React，偶尔用 Rust / Tauri 做桌面端，也会用 Java 写点自动化。GitHub 上的三个公开仓库——<b>ANR-Studio</b>、<b>dsh-balance-card</b>、<b>LoginCCITNet</b>——是我近几年的试验田。希望这些工具都能做到：<b>打开就能用，关掉不打扰。</b>
+          </p>
+        </div>
+
+        <div class="lore-block">
+          <h3><Icon name="star" />作者技术栈星盘 / SKILLS</h3>
+          <div class="skill-tree">
+            {site.skills.map((sk, idx) => (
+              <div class:list={['skill-node', { 'is-selected': idx === 0 }]} data-skill-card>
+                <div class="skill-node-top">
+                  <span class="skill-icon"><Icon name={sk.icon} /></span>
+                  <div class="skill-title-wrap">
+                    <strong>{sk.name} <small>{sk.en}</small></strong>
+                    <div class="skill-bar">
+                      <i style={`width: ${(sk.level / sk.maxLevel) * 100}%; background: ${sk.color}`}></i>
+                    </div>
+                  </div>
+                  <b class="skill-lv">等级 {sk.level}</b>
+                </div>
+                <p class="skill-desc">{sk.desc}</p>
+                <div class="skill-techs">
+                  {sk.tech.map((t) => <span class="tech-pill">{t}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="lore-block contact-bar">
+          <div>
+            <h3><Icon name="mail" />联系作者 / GitHub</h3>
+            <p>想聊聊开源项目、桌面工具或查看源码仓库？</p>
+          </div>
+          <div class="contact-actions">
+            <a class="btn btn-small btn--gold" href={site.github} data-site-github target="_blank" rel="noreferrer">
+              <Icon name="mail" />访问作者 GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Achievements Trophy Wall -->
+    <section class="achievements-panel panel">
+      <div class="inv-head">
+        <div>
+          <span class="kicker">HALL OF FAME</span>
+          <h3>🏆 开源成就徽章墙</h3>
+        </div>
+        <span class="page-badge">账号解锁进度同步中</span>
+      </div>
+      <div class="achievements-grid" id="player-ach-grid"></div>
+    </section>
+  </main>
+</BaseLayout>

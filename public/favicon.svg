@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#c23a2b"/>
+  <rect x="4" y="4" width="56" height="56" fill="none" stroke="#f4eee1" stroke-opacity=".35"/>
+  <text x="32" y="46" text-anchor="middle" font-family="Songti SC, SimSun, serif" font-size="38" fill="#f4eee1">砚</text>
+</svg>

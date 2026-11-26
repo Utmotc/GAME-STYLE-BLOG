@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, readingTime, postHref } from '../../lib/posts';
+import { levelNumber, questTypeLabel } from '../../lib/labels';
+import { site } from '../../data/site';
+
+const quests = await getPosts();
+const first = quests[0]!;
+const firstMinutes = readingTime(first.body);
+const firstMonster = site.monsters[first.data.bossId] || site.monsters['feature-creep']!;
+---
+
+<BaseLayout title="开源仓库 & 博客文章" description="UTMOTC 的开源仓库项目与技术博客文章列表：阅读项目文档或博客随笔，完成永久打卡。" bodyClass="page-quests">
+  <main class="screen">
+    <div class="page-head">
+      <div>
+        <span class="kicker">OPEN SOURCE REPOSITORIES & BLOG ARTICLES</span>
+        <h1 class="page-title">📜 开源仓库与技术博客</h1>
+        <p class="page-sub">
+          展示 GitHub 开源项目与日常技术博客文章；单击查看详情，双击打开正文；每个项目或文章每账号永久限打卡 1 次
+        </p>
+      </div>
+      <div class="page-badges">
+        <span class="page-badge">账号：<b data-rpg-user>访客</b></span>
+        <span class="page-badge page-badge--gold">今日签到：<b data-daily-checkin-status>待签到</b></span>
+        <span class="page-badge page-badge--brick">已打卡：<b data-rpg-bosses-done>0/{quests.length}</b></span>
+      </div>
+    </div>
+
+    <!-- Content Type & Category Filter Bar -->
+    <div class="quest-filters" role="tablist" aria-label="内容类型筛选">
+      <button type="button" class="filter-chip is-active" data-quest-filter="ALL">全部内容</button>
+      <button type="button" class="filter-chip" data-quest-filter="TYPE_PROJECT">📦 开源项目</button>
+      <button type="button" class="filter-chip" data-quest-filter="TYPE_ARTICLE">📝 博客文章</button>
+      <button type="button" class="filter-chip" data-quest-filter="CRAFT">✨ 桌面工艺</button>
+      <button type="button" class="filter-chip" data-quest-filter="SIDE">🌙 插件支线</button>
+      <button type="button" class="filter-chip" data-quest-filter="SECRET">🗝️ 隐藏内容</button>
+    </div>
+
+    <div class="quest-layout">
+      <!-- Left: Quest / Article Cards List -->
+      <section class="quest-board panel">
+        <div class="board-head">
+          <h2>开源项目与博客文章列表</h2>
+          <span>单击查看详情 · 双击打开阅读</span>
+        </div>
+
+        <div class="quest-cards" id="quest-cards-list">
+          {quests.map((post, index) => {
+            const isSecret = post.data.secret;
+            const cType = post.data.contentType || 'project';
+            const isArticle = cType === 'article';
+            const mins = readingTime(post.body);
+            const rewardStr = `经验 +${post.data.expReward} / 金币 +${post.data.goldReward} / 战利品: ${post.data.dropItemName}`;
+            return (
+              <div
+                class:list={[
+                  'quest-card',
+                  { 'is-selected': index === 0 },
+                  { 'is-locked': isSecret },
+                ]}
+                role="button"
+                tabindex="0"
+                data-slug={post.id}
+                data-content-type={cType}
+                data-quest-id={post.data.questId}
+                data-quest-type={post.data.questType}
+                data-rank={post.data.rank}
+                data-title={post.data.title}
+                data-desc={post.data.description}
+                data-cat={`${post.data.category} · ${isArticle ? '博客文章' : questTypeLabel(post.data.questType)}`}
+                data-time={`${mins} 分钟`}
+                data-level={levelNumber(post.data.level)}
+                data-stars={String(post.data.stars)}
+                data-reward={rewardStr}
+                data-area={`${post.data.areaCn} (${post.data.area})`}
+                data-boss-id={post.data.bossId}
+                data-npc={post.data.npcIntro || post.data.description}
+                data-secret={String(isSecret)}
+                data-href={postHref(post)}
+              >
+                <div class="q-icon-col">
+                  <span class="q-icon"><Icon name={post.data.icon} /></span>
+                  <span class={`q-rank rank-${post.data.rank.toLowerCase()}`}>{post.data.rank}</span>
+                </div>
+
+                <div class="q-body">
+                  <div class="q-top-row">
+                    <div class="q-top-left">
+                      <span class={`content-type-pill ${isArticle ? 'is-article' : 'is-project'}`}>
+                        {isArticle ? '📝 博客文章' : '📦 开源项目'}
+                      </span>
+                      <span class="q-no">{post.data.questId} · {post.data.category} · {post.data.areaCn}</span>
+                    </div>
+                    <span class="q-status">{isSecret ? '已封印' : '待打卡'}</span>
+                  </div>
+                  <strong class="q-title">{post.data.title}</strong>
+                  <p class="q-excerpt">{post.data.description}</p>
+                  <div class="q-meta">
+                    <span class="px-stars">
+                      {Array.from({ length: 5 }).map((_, sIdx) => (
+                        <span class={`px-star ${sIdx < post.data.stars ? 'on' : 'off'}`}>★</span>
+                      ))}
+                    </span>
+                    <span>⏱ {mins} 分钟</span>
+                    <span>🎁 +{post.data.expReward} 经验 · {post.data.dropItemName}</span>
+                  </div>
+
+                  {isSecret && (
+                    <div class="q-secret-bar">
+                      <span>🔒 隐藏内容 · 需密钥或等级 02 解锁</span>
+                      <button type="button" class="btn btn-small btn--gold q-unlock-btn">
+                        🗝️ 消耗 40 金币破锁
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div class="board-foot">
+          <span>💡 提示：每个开源项目或博客文章每账号永久仅可打卡 1 次；作者在后台发布新项目或新文章后即可继续打卡！</span>
+          <a href="/">← 返回 UTMOTC 开源谷地图</a>
+        </div>
+      </section>
+
+      <!-- Right: Selected Project / Article Inspector -->
+      <aside class="quest-info panel">
+        <div class="info-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="content-type-pill is-project" id="info-content-type">📦 开源项目</span>
+              <span class="kicker" id="info-id">{first.data.questId}</span>
+            </div>
+            <h2 id="info-heading">开源项目详情</h2>
+          </div>
+          <span class="info-rank-badge" id="info-rank">评级 {first.data.rank}</span>
+        </div>
+
+        <h3 class="info-title" id="info-title">{first.data.title}</h3>
+        <p class="info-desc" id="info-desc">{first.data.description}</p>
+
+        <div class="info-npc-box">
+          <img src="/assets/npc-lia.svg" alt="仓库精灵" />
+          <p id="info-npc">{first.data.npcIntro || first.data.description}</p>
+        </div>
+
+        <div class="info-rows">
+          <div class="info-row">
+            <span><Icon name="book" />技术分类</span>
+            <b id="info-cat">{first.data.category} · {questTypeLabel(first.data.questType)}</b>
+          </div>
+          <div class="info-row">
+            <span><Icon name="star" />推荐指数</span>
+            <span class="px-stars" id="info-stars">
+              <span class="px-star on">★</span><span class="px-star on">★</span><span class="px-star on">★</span><span class="px-star on">★</span><span class="px-star on">★</span>
+            </span>
+          </div>
+          <div class="info-row">
+            <span><Icon name="save" />阅读时间</span>
+            <b id="info-time">{firstMinutes} 分钟</b>
+          </div>
+          <div class="info-row">
+            <span><Icon name="shield" />推荐等级</span>
+            <b id="info-level">{levelNumber(first.data.level)}</b>
+          </div>
+          <div class="info-row">
+            <span><Icon name="map" />仓库区域</span>
+            <b id="info-area">{first.data.areaCn} ({first.data.area})</b>
+          </div>
+        </div>
+
+        <div class="info-reward" id="info-reward">
+          打卡奖励：经验 +{first.data.expReward} / 金币 +{first.data.goldReward} / 战利品: {first.data.dropItemName}
+        </div>
+
+        <!-- Project Check-in Status Card -->
+        <div class="info-boss-card">
+          <div class="boss-card-head">
+            <span>📌 账号项目打卡状态（永久限 1 次）</span>
+            <span class="boss-tag is-alive" id="info-boss-status">⚡ 待打卡</span>
+          </div>
+          <strong id="info-boss-name">{first.data.title.split('：')[0]} · 项目打卡挑战</strong>
+          <p id="info-boss-desc">完成该仓库的阅读或互动打卡，即可永久点亮本项目的打卡印章并领取专属道具奖励。</p>
+        </div>
+
+        <div class="info-actions">
+          <a class="btn btn--gold info-start" id="info-start" href={postHref(first)}>
+            <Icon name="play" />📖 开始阅读仓库文档
+          </a>
+          <button
+            type="button"
+            class="btn btn--brick info-fight"
+            id="info-fight-btn"
+            data-fight-boss={first.data.bossId}
+            data-project-slug={first.id}
+            data-project-checkin-btn={first.id}
+          >
+            ✅ 进行项目打卡 (每账号限 1 次)
+          </button>
+          <button
+            type="button"
+            class="btn btn--like"
+            id="info-like-btn"
+            data-project-like-btn={first.id}
+          >
+            👍 为该项目点赞助威
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Custom Project Reader Modal (for new projects published dynamically in Admin CMS) -->
+    <div class="battle-modal" id="custom-project-modal" hidden>
+      <div class="checkin-window panel" style="max-width:860px;">
+        <div class="checkin-header">
+          <div>
+            <span class="kicker" id="cp-kicker">NEW REPOSITORY</span>
+            <h2 id="cp-title">新增开源仓库</h2>
+          </div>
+          <button type="button" class="battle-close" id="cp-close">✕ 关闭</button>
+        </div>
+        <p id="cp-desc" style="font-size:14px;color:var(--ink-mute);margin:0 0 14px;"></p>
+        <div class="prose" id="cp-body" style="padding:16px;background:var(--cream-hi);border:3px solid var(--ink);max-height:52vh;overflow-y:auto;"></div>
+        <div class="checkin-foot" style="margin-top:14px;">
+          <span id="cp-reward">🎁 打卡奖励</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-small btn--gold" id="cp-checkin-btn">✅ 完成该项目打卡</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
